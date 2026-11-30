@@ -1,5 +1,24 @@
 # Changelog
 
+## 3.0.3
+_Released: 2026-11-30_
+
+### 📦 Component & Version Matrix
+- **Add-on Release:** Bumped from `v3.0.2` ➡️ **`v3.0.3`**
+- **Supported Architectures:** `aarch64` (ARM64) & `amd64` (x86_64) *(Pre-built GHCR Package)*
+- **Alpine Base Image:** `Alpine 3.24` *(Home Assistant official base)*
+- **Nginx Engine:** `1.30.8-r0`
+- **Protocol Stack:** `Samba 4.23.8-r0` • `OpenSSH 10.3_p1-r2` • `vsftpd 3.0.5-r3` • `Python 3.14.10-r2`
+
+### 🔐 Package Integrity (GHCR Multi-Arch)
+- **ARM64 (`aarch64`):** `ghcr.io/boystyle2010/omnidrive_pro-aarch64:3.0.3` (`sha256:18b02e21de1779adcbee437d8d0468b303e234a185163523b88e0a4d5ba1b890`)
+- **AMD64 (`x86_64`):** `ghcr.io/boystyle2010/omnidrive_pro-amd64:3.0.3` (`sha256:02832f2a6858a5b650d38c3790b8a91c47906225b6378d8f4b2b6605860f4160`)
+
+### 🚀 What's Changed
+- **Web UI library:** `marked` `18.3.0` ➡️ **`18.4.0`**
+
+---
+
 ## 3.0.2
 _Released: 2026-11-27_
 
@@ -75,22 +94,3 @@ _Released: 2026-11-24_
 ### 🚀 What's Changed
 - **Security:** Rebuilt on the latest Alpine `3.24` security updates (Samba `4.23.8-r0`, OpenSSH, vsftpd, OpenSSL, Python `3.14.10-r2`).
 - **Web UI library:** `marked` `18.2.1` ➡️ **`18.3.0`**
-
----
-
-## 2.0.4
-_Released: 2026-11-22_
-
-### 📦 Component & Version Matrix
-- **Add-on Release:** Bumped from `v2.0.3` ➡️ **`v2.0.4`**
-- **Supported Architectures:** `aarch64` (ARM64) & `amd64` (x86_64) *(Pre-built GHCR Package)*
-- **Alpine Base Image:** `Alpine 3.24` *(Home Assistant official base)*
-- **Nginx Engine:** `1.30.7-r0`
-- **Protocol Stack:** `Samba 4.23.8-r0` • `OpenSSH 10.3_p1-r2` • `vsftpd 3.0.5-r3` • `Python 3.14.10-r1`
-
-### 🔐 Package Integrity (GHCR Multi-Arch)
-- **ARM64 (`aarch64`):** `ghcr.io/boystyle2010/omnidrive_pro-aarch64:2.0.4` (`sha256:6c6fdb64927a107efc2df996d9b832a131eabe3d5f5a077a0301c32622e1d9a4`)
-- **AMD64 (`x86_64`):** `ghcr.io/boystyle2010/omnidrive_pro-amd64:2.0.4` (`sha256:2ab704693454daaa149212dde5f32d187f626127f325de9fcd0b1764d84da3af`)
-
-### 🚀 What's Changed
-- **Update:** feat(omnidrive_pro): js-yaml 5 with full Home Assistant YAML 1.1 compatibility
