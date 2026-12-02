@@ -11,7 +11,7 @@ trap 'rm -rf "$TMP"' EXIT
 REG="https://registry.npmjs.org"
 
 fetch() { # <id> <url> <sha256>
-    curl -fsSL --retry 5 --retry-delay 3 -o "$TMP/$1.tgz" "$2"
+    curl -fsSL --http1.1 --retry 5 --retry-delay 3 --retry-all-errors --connect-timeout 15 --max-time 60 -o "$TMP/$1.tgz" "$2"
     echo "$3  $TMP/$1.tgz" | sha256sum -c -
     mkdir -p "$TMP/$1"
     tar -xzf "$TMP/$1.tgz" -C "$TMP/$1"
