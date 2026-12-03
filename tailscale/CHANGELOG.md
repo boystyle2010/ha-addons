@@ -1,12 +1,40 @@
 # Changelog
 
-## 1.0.8
-_Released: 2026-11-22_
+## 1.0.9
+_Released: 2026-12-03_
 
 ### 📦 Component & Version Matrix
-- **Add-on Release:** Bumped from `v1.0.7` ➡️ **`v1.0.8`**
-- **Tailscale Engine:** `v1.104.7` *(arm64 & amd64 verified)*
+- **Add-on Release:** Bumped from `v1.0.8` ➡️ **`v1.0.9`**
+- **Tailscale Engine:** Updated from `v1.104.7` ➡️ **`v1.106.3`** *(arm64 & amd64 verified)*
 - **Alpine Base Image:** `Alpine 3.24` *(Home Assistant official base)*
+- **Official Links:** [GitHub Release v1.106.3](https://github.com/tailscale/tailscale/releases/tag/v1.106.3) • [Official Tailscale Changelog](https://tailscale.com/changelog#client)
+
+### 🔐 Binary Integrity (aarch64 & amd64)
+- **Package:** `tailscale_1.106.3_arm64.tgz`
+- **SHA256 (arm64):** `d02e91069fcb8cb6031cfc00d406db240905adc2f89d5937bd6a5d402ef4f2cb`
+- **Package:** `tailscale_1.106.3_amd64.tgz`
+- **SHA256 (amd64):** `ac5448a454988d2463aca4676ba90a930d4c810169c1fd691c20c046692435e2`
+
+### 🚀 What's Changed in Tailscale v1.106.3
+- WireGuard handshakes between supported peers include ML-KEM-768 ( Noise IKhfs ), protecting against store now, decrypt later post-quantum attacks.
+- Auto generation of ID tokens for the workload identity federation authentication flow is supported on Microsoft Azure.
+- The auth-exchange-attempts flag in tailscale up specifies the number of workload identity federation or OAuth client token exchange flow attempts.
+- An issue where client logs could stop uploading after a network outage until Tailscale was restarted is resolved.
+- An issue where tailscale status briefly displayed irrelevant health warnings during Tailscale startup is resolved.
+- Throughput improves when Tailscale communicates with multiple peers concurrently.
+- An issue where tailscale status failed to report when a newer Tailscale version was available is resolved.
+- Windowed UI mode ( beta ) is available on 64-bit devices running Windows 10 version 1903 or later with side loading enabled and is installed by default on eligible devices .
+- The HideWindowedUI system policy blocks the use of the Windowed UI mode on Windows.
+- The HiddenNetworkDevices system policy is available on Windows.
+
+---
+
+## Tailscale v1.104.7
+_Released: 2026-11-12_
+
+### 📦 Component & Version Matrix
+- **Tailscale Engine:** `v1.104.7` *(arm64 & amd64 verified)*
+- **Alpine Base Image:** `Alpine 3.24`
 - **Official Links:** [GitHub Release v1.104.7](https://github.com/tailscale/tailscale/releases/tag/v1.104.7) • [Official Tailscale Changelog](https://tailscale.com/changelog#client)
 
 ### 🔐 Binary Integrity (aarch64 & amd64)
@@ -66,34 +94,6 @@ _Released: 2026-11-03_
 - Tailscale SSH sessions no longer disconnect when a check mode approval expires.
 - An issue that could cause Tailscale SSH restarts to hang or background tasks to terminate is resolved.
 - Connection reliability is improved when the network reports an unreachable destination.
-
----
-
-## Tailscale v1.104.4
-_Released: 2026-10-28_
-
-### 📦 Component & Version Matrix
-- **Tailscale Engine:** `v1.104.4` *(arm64 & amd64 verified)*
-- **Alpine Base Image:** `Alpine 3.24`
-- **Official Links:** [GitHub Release v1.104.4](https://github.com/tailscale/tailscale/releases/tag/v1.104.4) • [Official Tailscale Changelog](https://tailscale.com/changelog#client)
-
-### 🔐 Binary Integrity (aarch64 & amd64)
-- **Package:** `tailscale_1.104.4_arm64.tgz`
-- **SHA256 (arm64):** `a1c249ce6bdebef62e1ae3b997595555bce2ae4709bf95a718e9ca7a129dad7e`
-- **Package:** `tailscale_1.104.4_amd64.tgz`
-- **SHA256 (amd64):** `624ea093d47d62cf56f17b8332d74b8decda4a1faa610ebc60a1de334b2b3dc9`
-
-### 🚀 What's Changed in Tailscale v1.104.4
-- Tailscale SSH performs Unix socket forwarding on behalf of the authenticated user rather than as root , preventing authorized peers from using local and remote forwarding to reach root-only Unix sockets such as the Docker socket or the tailscaled local API. This fix addresses a security vulnerability described in TS-2026-014 .
-- Tailscale SSH bounds the memory used for session handling and releases it when the peer disconnects, preventing denial of service through unbounded memory growth in tailscaled from continuous window-change messages and environment variable appends. This fix addresses a security vulnerability described in TS-2026-015 .
-- Tailscale Serve restricts TCP forwards to Unix socket backends and revalidates backend paths on each connection, preventing access to privileged Unix sockets such as the tailscaled local API socket. This fix addresses a security vulnerability described in TS-2026-016 .
-- Tailscale Serve derives per-request capabilities from the request context rather than from a context shared across all HTTP/2 streams, preventing Tailscale-App-Capabilities values from one mount from being sent with requests for another. This fix addresses a security vulnerability described in TS-2026-017 .
-- tailscale_dns_configuration resource reconciles updates in keeping with the user-specified order of nameservers.
-- tailscale_dns_configuration resource defines split_dns as a set, not a list.
-- tailscale_tailnet_key resource no longer panics on updates when the key is not found.
-- tailscale_dns_configuration no longer displays a stale alpha warning.
-- tailscale_acl resource validates the policy file at plan time.
-- Create and manage OAuth Apps for Device Provisioning with the Tailscale API (GA) .
 
 ---
 
