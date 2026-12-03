@@ -1,5 +1,24 @@
 # Changelog
 
+## 4.0.1
+_Released: 2026-12-03_
+
+### 📦 Component & Version Matrix
+- **Add-on Release:** Bumped from `v4.0.0` ➡️ **`v4.0.1`**
+- **Supported Architectures:** `aarch64` (ARM64) & `amd64` (x86_64) *(Pre-built GHCR Package)*
+- **Alpine Base Image:** `Alpine 3.24` *(Home Assistant official base)*
+- **Nginx Engine:** `1.30.8-r1`
+- **Protocol Stack:** `Samba 4.23.8-r0` • `OpenSSH 10.3_p1-r2` • `vsftpd 3.0.5-r3` • `Python 3.14.10-r2`
+
+### 🔐 Package Integrity (GHCR Multi-Arch)
+- **ARM64 (`aarch64`):** `ghcr.io/boystyle2010/omnidrive_pro-aarch64:4.0.1` (`sha256:9ddd47c7f3534d2d9c2a8d96bb7d213f29683a42c1c5953fce68937c77d28f07`)
+- **AMD64 (`x86_64`):** `ghcr.io/boystyle2010/omnidrive_pro-amd64:4.0.1` (`sha256:2c05369b474d06c46a025ddc10c120e40cb6a4837e4943b9096f518cd3af3a6c`)
+
+### 🚀 What's Changed
+- **Web UI library:** `dompurify` `3.5.0` ➡️ **`3.5.1`**
+
+---
+
 ## 4.0.0
 _Released: 2026-12-02_
 
@@ -74,23 +93,3 @@ _Released: 2026-11-27_
 
 ### 🚀 What's Changed
 - **Security & Core Engine:** Hardened RBAC (`admin`/`user`), enforced `allowed_users`/`read_only` isolation, blocked `X-WPro-Ingress` spoofing, and added graceful service shutdown.
-
----
-
-## 3.0.0
-_Released: 2026-11-25_
-
-### 📦 Component & Version Matrix
-- **Add-on Release:** Bumped from `v2.0.5` ➡️ **`v3.0.0`**
-- **Supported Architectures:** `aarch64` (ARM64) & `amd64` (x86_64) *(Pre-built GHCR Package)*
-- **Alpine Base Image:** `Alpine 3.24` ➡️ **`Alpine 3.24`** *(Home Assistant official base)*
-- **Nginx Engine:** `1.30.7-r0` ➡️ **`1.30.8-r0`**
-- **Protocol Stack:** `Samba 4.23.8-r0` • `OpenSSH 10.3_p1-r2` • `vsftpd 3.0.5-r3` • `Python 3.14.10-r2`
-
-### 🔐 Package Integrity (GHCR Multi-Arch)
-- **ARM64 (`aarch64`):** `ghcr.io/boystyle2010/omnidrive_pro-aarch64:3.0.0` (`sha256:eacc0b4993a5b9fc42695d273e7e4aa4fe4f519f5034faab9157537a0e5abbbf`)
-- **AMD64 (`x86_64`):** `ghcr.io/boystyle2010/omnidrive_pro-amd64:3.0.0` (`sha256:7e0ea59b20f25552fce4b6f8becc60ff6031a743c52d100a70de1d72ac2a5d18`)
-
-### 🚀 What's Changed
-- Upgraded Nginx to `1.30.8-r0` on Home Assistant Alpine Base `3.24`.
-- Refreshed multi-protocol engines (WebDAV, Samba, OpenSSH, vsftpd) with latest upstream security patches.
