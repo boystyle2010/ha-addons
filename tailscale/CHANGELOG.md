@@ -1,12 +1,32 @@
 # Changelog
 
-## 1.0.9
-_Released: 2026-12-03_
+## 1.0.10
+_Released: 2026-12-04_
 
 ### 📦 Component & Version Matrix
-- **Add-on Release:** Bumped from `v1.0.8` ➡️ **`v1.0.9`**
-- **Tailscale Engine:** Updated from `v1.104.7` ➡️ **`v1.106.3`** *(arm64 & amd64 verified)*
+- **Add-on Release:** Bumped from `v1.0.9` ➡️ **`v1.0.10`**
+- **Tailscale Engine:** Updated from `v1.106.3` ➡️ **`v1.106.4`** *(arm64 & amd64 verified)*
 - **Alpine Base Image:** `Alpine 3.24` *(Home Assistant official base)*
+- **Official Links:** [GitHub Release v1.106.4](https://github.com/tailscale/tailscale/releases/tag/v1.106.4) • [Official Tailscale Changelog](https://tailscale.com/changelog#client)
+
+### 🔐 Binary Integrity (aarch64 & amd64)
+- **Package:** `tailscale_1.106.4_arm64.tgz`
+- **SHA256 (arm64):** `60f9338104b1fef6cb1a9bfc2343ada46af245f31ec725851df267b8fa4d987d`
+- **Package:** `tailscale_1.106.4_amd64.tgz`
+- **SHA256 (amd64):** `b2ed0c7b6109669d690ceef57e9112a0fc24f45c5cafacdc2ae999a91d1050f1`
+
+### 🚀 What's Changed in Tailscale v1.106.4
+- tailscale status --verbose shows a hybrid-pq label, and tailscale status --json reports "Protocol": "wg-v1-ts-pqh-v1" , when the connection to another node is using ML-KEM-768 ( Noise IKhfs ).
+- The About... option in the system tray menu shows Tailscale version information.
+
+---
+
+## Tailscale v1.106.3
+_Released: 2026-12-02_
+
+### 📦 Component & Version Matrix
+- **Tailscale Engine:** `v1.106.3` *(arm64 & amd64 verified)*
+- **Alpine Base Image:** `Alpine 3.24`
 - **Official Links:** [GitHub Release v1.106.3](https://github.com/tailscale/tailscale/releases/tag/v1.106.3) • [Official Tailscale Changelog](https://tailscale.com/changelog#client)
 
 ### 🔐 Binary Integrity (aarch64 & amd64)
@@ -16,7 +36,7 @@ _Released: 2026-12-03_
 - **SHA256 (amd64):** `ac5448a454988d2463aca4676ba90a930d4c810169c1fd691c20c046692435e2`
 
 ### 🚀 What's Changed in Tailscale v1.106.3
-- WireGuard handshakes between supported peers include ML-KEM-768 ( Noise IKhfs ), protecting against store now, decrypt later post-quantum attacks.
+- WireGuard handshakes between peers on Tailscale v1.106 or later include ML-KEM-768 ( Noise IKhfs ), protecting against store now, decrypt later post-quantum attacks.
 - Auto generation of ID tokens for the workload identity federation authentication flow is supported on Microsoft Azure.
 - The auth-exchange-attempts flag in tailscale up specifies the number of workload identity federation or OAuth client token exchange flow attempts.
 - An issue where client logs could stop uploading after a network outage until Tailscale was restarted is resolved.
@@ -72,28 +92,6 @@ _Released: 2026-11-11_
 - ip:publicAddress device posture attribute is GA ( generally available ). The attribute is available for use in postures and viewable on the Machines page of the admin console.
 - The India DERP servers have moved from Bengaluru ( blr ) to Mumbai ( bom ). The region ID remains 6.
 - The IPv4 and IPv6 addresses for these servers have changed. If you use custom firewall settings that rely on these addresses specifically, refer to the information in our DERP map and make the necessary updates. Otherwise, no action is required.
-
----
-
-## Tailscale v1.104.5
-_Released: 2026-11-03_
-
-### 📦 Component & Version Matrix
-- **Tailscale Engine:** `v1.104.5` *(arm64 & amd64 verified)*
-- **Alpine Base Image:** `Alpine 3.24`
-- **Official Links:** [GitHub Release v1.104.5](https://github.com/tailscale/tailscale/releases/tag/v1.104.5) • [Official Tailscale Changelog](https://tailscale.com/changelog#client)
-
-### 🔐 Binary Integrity (aarch64 & amd64)
-- **Package:** `tailscale_1.104.5_arm64.tgz`
-- **SHA256 (arm64):** `e900b0e6e25023a1e504b2c237ce2a32ea0535e006f8c1a1097a490886493b6c`
-- **Package:** `tailscale_1.104.5_amd64.tgz`
-- **SHA256 (amd64):** `720cbbccbfc03d8b55df72afc19e5a72e31b0f65934700aa6fa38074d4ad7bf7`
-
-### 🚀 What's Changed in Tailscale v1.104.5
-- Connectivity stalls affecting Tailscale SSH , Tailscale Serve , and tsnet on lossy networks are resolved.
-- Tailscale SSH sessions no longer disconnect when a check mode approval expires.
-- An issue that could cause Tailscale SSH restarts to hang or background tasks to terminate is resolved.
-- Connection reliability is improved when the network reports an unreachable destination.
 
 ---
 
