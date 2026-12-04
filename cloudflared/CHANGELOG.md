@@ -1,13 +1,39 @@
 # Changelog
 
-## 1.1.5
+## 1.1.6
+_Released: 2026-12-04_
+
+### 📦 Component & Version Matrix
+- **Add-on Release:** Bumped from `v1.1.5` ➡️ **`v1.1.6`**
+- **Supported Architectures:** `aarch64` (ARM64) & `amd64` (x86_64)
+- **Cloudflared Engine:** Updated from `2026.11.2` ➡️ **`2026.12.0`** *(arm64 & amd64 binaries verified)*
+- **Alpine Base Image:** `Alpine 3.24` *(Home Assistant official base)*
+- **Official Links:** [GitHub Release 2026.12.0](https://github.com/cloudflare/cloudflared/releases/tag/2026.12.0) • [Cloudflared Changelog](https://github.com/cloudflare/cloudflared/blob/master/CHANGES.md)
+
+### 🔐 Binary Integrity (Multi-Arch: aarch64 & amd64)
+- **ARM64 (`aarch64`):** `cloudflared-linux-arm64`
+  - **SHA256:** `113022beb797eb4bb1fa4a32f451aac7ea013dbfad1a55ee22b59c424bf2d373`
+- **AMD64 (`x86_64`):** `cloudflared-linux-amd64`
+  - **SHA256:** `55a73f40dfac9bee4a3bde83d8e8ff9364ba35816c4921adca949dc4fb9ba3ef`
+
+### 🚀 What's Changed in Cloudflared 2026.12.0
+- Release 2026.12.0
+- chore: Update Google Distroless image digests
+- TUN-11560: Run push-github in CI image with openssh-client
+- TUN-11063: Flatten supervisor tunnel error handling
+- TUN-11063: Add rate limit error
+- TUN-11469: Report Windows memory diagnostics in kilobytes
+- fix: Poll tunnel disconnection more often in termination tests
+- TUN-11509: Deflake quick tunnel component tests
+
+---
+
+## Cloudflared 2026.11.2
 _Released: 2026-11-23_
 
 ### 📦 Component & Version Matrix
-- **Add-on Release:** Bumped from `v1.1.4` ➡️ **`v1.1.5`**
-- **Supported Architectures:** `aarch64` (ARM64) & `amd64` (x86_64)
-- **Cloudflared Engine:** Updated from `2026.11.1` ➡️ **`2026.11.2`** *(arm64 & amd64 binaries verified)*
-- **Alpine Base Image:** `Alpine 3.24` *(Home Assistant official base)*
+- **Cloudflared Engine:** `2026.11.2` *(arm64 & amd64 binaries verified)*
+- **Alpine Base Image:** `Alpine 3.24`
 - **Official Links:** [GitHub Release 2026.11.2](https://github.com/cloudflare/cloudflared/releases/tag/2026.11.2) • [Cloudflared Changelog](https://github.com/cloudflare/cloudflared/blob/master/CHANGES.md)
 
 ### 🔐 Binary Integrity (Multi-Arch: aarch64 & amd64)
@@ -67,27 +93,6 @@ _Released: 2026-11-12_
 - TUN-11065: Run Windows CI on production runners
 - chore: Use correct logger
 - VULN-170057: Don't bypass access with matrix parameters
-
----
-
-## Cloudflared 2026.10.7
-_Released: 2026-10-30_
-
-### 📦 Component & Version Matrix
-- **Cloudflared Engine:** `2026.10.7` *(arm64 & amd64 binaries verified)*
-- **Alpine Base Image:** `Alpine 3.24`
-- **Official Links:** [GitHub Release 2026.10.7](https://github.com/cloudflare/cloudflared/releases/tag/2026.10.7) • [Cloudflared Changelog](https://github.com/cloudflare/cloudflared/blob/master/CHANGES.md)
-
-### 🔐 Binary Integrity (Multi-Arch: aarch64 & amd64)
-- **ARM64 (`aarch64`):** `cloudflared-linux-arm64`
-  - **SHA256:** `3df43aedc9ff291d1735b5cb576cb97e0b157488796db2e32b28aecabb445775`
-- **AMD64 (`x86_64`):** `cloudflared-linux-amd64`
-  - **SHA256:** `1f99fb518b83dec2ba8d870a7cc991d82a77e6196295a3d2754ba17ab9f91872`
-
-### 🚀 What's Changed in Cloudflared 2026.10.7
-- Release 2026.10.7
-- TUN-11058: Fix regression on max concurrent streams over http2 introduced by go1.27
-- TUN-10904: Stop advertising legacy default features to the edge
 
 ---
 
