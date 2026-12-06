@@ -1,5 +1,25 @@
 # Changelog
 
+## 5.0.0
+_Released: 2026-12-06_
+
+### 📦 Component & Version Matrix
+- **Add-on Release:** Bumped from `v4.0.1` ➡️ **`v5.0.0`**
+- **Supported Architectures:** `aarch64` (ARM64) & `amd64` (x86_64) *(Pre-built GHCR Package)*
+- **Alpine Base Image:** `Alpine 3.24` ➡️ **`Alpine 3.24`** *(Home Assistant official base)*
+- **Nginx Engine:** `1.30.8-r1` ➡️ **`1.30.8-r2`**
+- **Protocol Stack:** `Samba 4.23.8-r0` • `OpenSSH 10.3_p1-r2` • `vsftpd 3.0.5-r3` • `Python 3.14.10-r2`
+
+### 🔐 Package Integrity (GHCR Multi-Arch)
+- **ARM64 (`aarch64`):** `ghcr.io/boystyle2010/omnidrive_pro-aarch64:5.0.0` (`sha256:f2aa173e67c31d2d3cf9d83f9aa7c02b2ab861232953aca3c32a37c89018fd6e`)
+- **AMD64 (`x86_64`):** `ghcr.io/boystyle2010/omnidrive_pro-amd64:5.0.0` (`sha256:6d9f3d864ff871414770cbb53be22715f1b088709057d9b8d370b92798a2a089`)
+
+### 🚀 What's Changed
+- Upgraded Nginx to `1.30.8-r2` on Home Assistant Alpine Base `3.24`.
+- Refreshed multi-protocol engines (WebDAV, Samba, OpenSSH, vsftpd) with latest upstream security patches.
+
+---
+
 ## 4.0.1
 _Released: 2026-12-03_
 
@@ -71,25 +91,6 @@ _Released: 2026-11-27_
 ### 🔐 Package Integrity (GHCR Multi-Arch)
 - **ARM64 (`aarch64`):** `ghcr.io/boystyle2010/omnidrive_pro-aarch64:3.0.2` (`sha256:86384d05befed21185d7c141da9a8ce2037826cbe365cf06ccd8d9914d793a24`)
 - **AMD64 (`x86_64`):** `ghcr.io/boystyle2010/omnidrive_pro-amd64:3.0.2` (`sha256:084d89df06597ec8e1557c216abde0996e95df7e91f1f5cb1eb2577e1aea5441`)
-
-### 🚀 What's Changed
-- **Security & Core Engine:** Hardened RBAC (`admin`/`user`), enforced `allowed_users`/`read_only` isolation, blocked `X-WPro-Ingress` spoofing, and added graceful service shutdown.
-
----
-
-## 3.0.1
-_Released: 2026-11-27_
-
-### 📦 Component & Version Matrix
-- **Add-on Release:** Bumped from `v3.0.0` ➡️ **`v3.0.1`**
-- **Supported Architectures:** `aarch64` (ARM64) & `amd64` (x86_64) *(Pre-built GHCR Package)*
-- **Alpine Base Image:** `Alpine 3.24` *(Home Assistant official base)*
-- **Nginx Engine:** `1.30.8-r0`
-- **Protocol Stack:** `Samba 4.23.8-r0` • `OpenSSH 10.3_p1-r2` • `vsftpd 3.0.5-r3` • `Python 3.14.10-r2`
-
-### 🔐 Package Integrity (GHCR Multi-Arch)
-- **ARM64 (`aarch64`):** `ghcr.io/boystyle2010/omnidrive_pro-aarch64:3.0.1` (`sha256:979a9536fb179643deb731831ddf9bd471c164cdf5e85619672f571a0fb63144`)
-- **AMD64 (`x86_64`):** `ghcr.io/boystyle2010/omnidrive_pro-amd64:3.0.1` (`sha256:3de170c7a4258243449ab7c15470cba0673cce71ef8b65dcc4f4d68e24d56614`)
 
 ### 🚀 What's Changed
 - **Security & Core Engine:** Hardened RBAC (`admin`/`user`), enforced `allowed_users`/`read_only` isolation, blocked `X-WPro-Ingress` spoofing, and added graceful service shutdown.
