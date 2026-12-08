@@ -1,5 +1,25 @@
 # Changelog
 
+## 5.0.2
+_Released: 2026-12-08_
+
+### 📦 Component & Version Matrix
+- **Add-on Release:** Bumped from `v5.0.1` ➡️ **`v5.0.2`**
+- **Supported Architectures:** `aarch64` (ARM64) & `amd64` (x86_64) *(Pre-built GHCR Package)*
+- **Alpine Base Image:** `Alpine 3.24` *(Home Assistant official base)*
+- **Nginx Engine:** `1.30.8-r2`
+- **Protocol Stack:** `Samba 4.23.8-r0` • `OpenSSH 10.3_p1-r2` • `vsftpd 3.0.5-r3` • `Python 3.14.10-r2`
+
+### 🔐 Package Integrity (GHCR Multi-Arch)
+- **ARM64 (`aarch64`):** `ghcr.io/boystyle2010/omnidrive_pro-aarch64:5.0.2` (`sha256:47043d7550c45ddb395a86fb0ccd872dc0f9ff5a253c5a9b36f46a030d9fc657`)
+- **AMD64 (`x86_64`):** `ghcr.io/boystyle2010/omnidrive_pro-amd64:5.0.2` (`sha256:0496bb258272b4e7aa59a57ed6407480e1950e07a280c39733433ca631abeac1`)
+
+### 🚀 What's Changed
+- **Security:** Rebuilt on the latest Alpine `3.24` security updates (Samba `4.23.8-r0`, OpenSSH, vsftpd, OpenSSL, Python `3.14.10-r2`).
+- **Web UI library:** `marked` `18.4.0` ➡️ **`18.4.1`**
+
+---
+
 ## 5.0.1
 _Released: 2026-12-07_
 
@@ -75,22 +95,3 @@ _Released: 2026-12-02_
 ### 🚀 What's Changed
 - Upgraded Nginx to `1.30.8-r1` on Home Assistant Alpine Base `3.24`.
 - Refreshed multi-protocol engines (WebDAV, Samba, OpenSSH, vsftpd) with latest upstream security patches.
-
----
-
-## 3.0.3
-_Released: 2026-11-30_
-
-### 📦 Component & Version Matrix
-- **Add-on Release:** Bumped from `v3.0.2` ➡️ **`v3.0.3`**
-- **Supported Architectures:** `aarch64` (ARM64) & `amd64` (x86_64) *(Pre-built GHCR Package)*
-- **Alpine Base Image:** `Alpine 3.24` *(Home Assistant official base)*
-- **Nginx Engine:** `1.30.8-r0`
-- **Protocol Stack:** `Samba 4.23.8-r0` • `OpenSSH 10.3_p1-r2` • `vsftpd 3.0.5-r3` • `Python 3.14.10-r2`
-
-### 🔐 Package Integrity (GHCR Multi-Arch)
-- **ARM64 (`aarch64`):** `ghcr.io/boystyle2010/omnidrive_pro-aarch64:3.0.3` (`sha256:18b02e21de1779adcbee437d8d0468b303e234a185163523b88e0a4d5ba1b890`)
-- **AMD64 (`x86_64`):** `ghcr.io/boystyle2010/omnidrive_pro-amd64:3.0.3` (`sha256:02832f2a6858a5b650d38c3790b8a91c47906225b6378d8f4b2b6605860f4160`)
-
-### 🚀 What's Changed
-- **Web UI library:** `marked` `18.3.0` ➡️ **`18.4.0`**
