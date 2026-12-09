@@ -1,5 +1,25 @@
 # Changelog
 
+## 5.0.3
+_Released: 2026-12-09_
+
+### 📦 Component & Version Matrix
+- **Add-on Release:** Bumped from `v5.0.2` ➡️ **`v5.0.3`**
+- **Supported Architectures:** `aarch64` (ARM64) & `amd64` (x86_64) *(Pre-built GHCR Package)*
+- **Alpine Base Image:** `Alpine 3.24` *(Home Assistant official base)*
+- **Nginx Engine:** `1.30.8-r2`
+- **Protocol Stack:** `Samba 4.23.8-r0` • `OpenSSH 10.3_p1-r2` • `vsftpd 3.0.5-r3` • `Python 3.14.11-r0`
+
+### 🔐 Package Integrity (GHCR Multi-Arch)
+- **ARM64 (`aarch64`):** `ghcr.io/boystyle2010/omnidrive_pro-aarch64:5.0.3` (`sha256:1a27f971e2a6c874df2695e8acdd06c6690e0f9c6b245d76e557a354e2084555`)
+- **AMD64 (`x86_64`):** `ghcr.io/boystyle2010/omnidrive_pro-amd64:5.0.3` (`sha256:48aaf99a7b2e0211ae7ea7003587a21d8f30830473bdca9fecc9237c8a8c1159`)
+
+### 🚀 What's Changed
+- **Security:** Rebuilt on the latest Alpine `3.24` security updates (Samba `4.23.8-r0`, OpenSSH, vsftpd, OpenSSL, Python `3.14.11-r0`).
+- **Web UI library:** `js-yaml` `5.5.1` ➡️ **`5.6.0`**
+
+---
+
 ## 5.0.2
 _Released: 2026-12-08_
 
@@ -75,23 +95,3 @@ _Released: 2026-12-03_
 
 ### 🚀 What's Changed
 - **Web UI library:** `dompurify` `3.5.0` ➡️ **`3.5.1`**
-
----
-
-## 4.0.0
-_Released: 2026-12-02_
-
-### 📦 Component & Version Matrix
-- **Add-on Release:** Bumped from `v3.0.3` ➡️ **`v4.0.0`**
-- **Supported Architectures:** `aarch64` (ARM64) & `amd64` (x86_64) *(Pre-built GHCR Package)*
-- **Alpine Base Image:** `Alpine 3.24` ➡️ **`Alpine 3.24`** *(Home Assistant official base)*
-- **Nginx Engine:** `1.30.8-r0` ➡️ **`1.30.8-r1`**
-- **Protocol Stack:** `Samba 4.23.8-r0` • `OpenSSH 10.3_p1-r2` • `vsftpd 3.0.5-r3` • `Python 3.14.10-r2`
-
-### 🔐 Package Integrity (GHCR Multi-Arch)
-- **ARM64 (`aarch64`):** `ghcr.io/boystyle2010/omnidrive_pro-aarch64:4.0.0` (`sha256:c8a8a30f1f88ac48e04bd1a232cb85eabc259019d0702dafef7884e266c00f63`)
-- **AMD64 (`x86_64`):** `ghcr.io/boystyle2010/omnidrive_pro-amd64:4.0.0` (`sha256:9768c2887971e2a060d8963229b2876b5f9426d488f96fef79593971e90a3ade`)
-
-### 🚀 What's Changed
-- Upgraded Nginx to `1.30.8-r1` on Home Assistant Alpine Base `3.24`.
-- Refreshed multi-protocol engines (WebDAV, Samba, OpenSSH, vsftpd) with latest upstream security patches.

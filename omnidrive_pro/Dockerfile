@@ -6,7 +6,7 @@ FROM ghcr.io/home-assistant/base:3.24
 ARG NGINX_VERSION=1.30.8-r2
 # Dấu vân tay phiên bản các gói Alpine quan trọng (Samba, OpenSSH, vsftpd, OpenSSL...). Workflow cập nhật giá trị
 # này mỗi khi Alpine phát hành bản vá -> lớp cài gói bên dưới được build lại với 'apk upgrade'.
-ARG APK_FINGERPRINT=0a52e29a3d4ae157
+ARG APK_FINGERPRINT=9b198c2268843d77
 
 # Install Nginx + WebDAV/FancyIndex, Python3, Git, Zip, plus Samba (SMB), OpenSSH (SFTP) & vsftpd (FTP)
 RUN echo "Target nginx package: ${NGINX_VERSION} | packages: ${APK_FINGERPRINT}" \
