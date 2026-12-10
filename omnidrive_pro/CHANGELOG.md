@@ -1,5 +1,25 @@
 # Changelog
 
+## 6.0.0
+_Released: 2026-12-10_
+
+### 📦 Component & Version Matrix
+- **Add-on Release:** Bumped from `v5.0.3` ➡️ **`v6.0.0`**
+- **Supported Architectures:** `aarch64` (ARM64) & `amd64` (x86_64) *(Pre-built GHCR Package)*
+- **Alpine Base Image:** `Alpine 3.24` ➡️ **`Alpine 3.24`** *(Home Assistant official base)*
+- **Nginx Engine:** `1.30.8-r2` ➡️ **`1.30.9-r0`**
+- **Protocol Stack:** `Samba 4.23.8-r0` • `OpenSSH 10.3_p1-r2` • `vsftpd 3.0.5-r3` • `Python 3.14.11-r0`
+
+### 🔐 Package Integrity (GHCR Multi-Arch)
+- **ARM64 (`aarch64`):** `ghcr.io/boystyle2010/omnidrive_pro-aarch64:6.0.0` (`sha256:becceaca0a41e8e17f5fa68ed04b2d8dbeae2f07ad7c54a0e6b6f0ada6a833df`)
+- **AMD64 (`x86_64`):** `ghcr.io/boystyle2010/omnidrive_pro-amd64:6.0.0` (`sha256:8c4fb8ea86d764ea970b5b808f60b5d934810d44b2b122d2258de9ecde6536d3`)
+
+### 🚀 What's Changed
+- Upgraded Nginx to `1.30.9-r0` on Home Assistant Alpine Base `3.24`.
+- Refreshed multi-protocol engines (WebDAV, Samba, OpenSSH, vsftpd) with latest upstream security patches.
+
+---
+
 ## 5.0.3
 _Released: 2026-12-09_
 
@@ -76,22 +96,3 @@ _Released: 2026-12-06_
 ### 🚀 What's Changed
 - Upgraded Nginx to `1.30.8-r2` on Home Assistant Alpine Base `3.24`.
 - Refreshed multi-protocol engines (WebDAV, Samba, OpenSSH, vsftpd) with latest upstream security patches.
-
----
-
-## 4.0.1
-_Released: 2026-12-03_
-
-### 📦 Component & Version Matrix
-- **Add-on Release:** Bumped from `v4.0.0` ➡️ **`v4.0.1`**
-- **Supported Architectures:** `aarch64` (ARM64) & `amd64` (x86_64) *(Pre-built GHCR Package)*
-- **Alpine Base Image:** `Alpine 3.24` *(Home Assistant official base)*
-- **Nginx Engine:** `1.30.8-r1`
-- **Protocol Stack:** `Samba 4.23.8-r0` • `OpenSSH 10.3_p1-r2` • `vsftpd 3.0.5-r3` • `Python 3.14.10-r2`
-
-### 🔐 Package Integrity (GHCR Multi-Arch)
-- **ARM64 (`aarch64`):** `ghcr.io/boystyle2010/omnidrive_pro-aarch64:4.0.1` (`sha256:9ddd47c7f3534d2d9c2a8d96bb7d213f29683a42c1c5953fce68937c77d28f07`)
-- **AMD64 (`x86_64`):** `ghcr.io/boystyle2010/omnidrive_pro-amd64:4.0.1` (`sha256:2c05369b474d06c46a025ddc10c120e40cb6a4837e4943b9096f518cd3af3a6c`)
-
-### 🚀 What's Changed
-- **Web UI library:** `dompurify` `3.5.0` ➡️ **`3.5.1`**
