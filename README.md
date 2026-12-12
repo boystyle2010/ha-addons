@@ -14,7 +14,7 @@ A high-performance Home Assistant add-on repository, designed and tuned specific
 | :--- | :--- | :--- | :--- |
 | **⚡ Cloudflared Pro** | `cloudflared` | Zero Trust Tunnel | Dual-Stack IPv4/IPv6, Remote Token & Local Ingress |
 | **🛡️ Tailscale Pro** | `tailscale` | Ingress (`5252`) | Mesh VPN, Subnet Router (`192.168.68.0/24`), Exit Node |
-| **🌐 OmniDrive Pro** | `omnidrive_pro` | `8090`, `445`, `2222`, `2121` & Ingress (`8099`) | Multi-Protocol Storage Hub, iOS Glass UI, Cloud IDE, Web Terminal, Security Suite & Share Links |
+| **🌐 OmniDrive Pro** | `omnidrive_pro` | `8090`, `445`, `2222`, `2121` & Ingress (`8099`) | Multi-Protocol Storage Hub on Go (same as the Docker edition), file manager, code editor, Web Terminal, Shared folders & Share Links |
 
 ---
 
@@ -38,53 +38,25 @@ A fast Mesh VPN (WireGuard) that acts as a **Subnet Router** (`192.168.68.0/24`)
 ---
 
 ### 3. 🌐 OmniDrive Pro (`omnidrive_pro`)
-An all-in-one **Multi-Protocol Storage Hub**, **Cloud Code IDE**, and **System Operations Suite** wrapped in an **iOS Glassmorphism Dark UI**. It unlocks the entire Home Assistant file system across every major file transfer protocol and operating system.
+An all-in-one **Multi-Protocol Storage Hub** (WebDAV, SMB, SFTP, FTP), file manager, code editor and system tools for the whole Home Assistant file system. **Since 1.0.0 it is a complete rewrite:** it runs the same Go web server, WebDAV server, API and web UI as [OmniDrive Pro for Docker](https://github.com/boystyle2010/omnidrive-pro-docker), with no nginx and no Python.
 
-- **Multi-Protocol Storage Gateway (Unified Credentials & Shares):**
-  - **WebDAV (Port `8090` & Ingress `8099`):** Full WebDAV Class 1 & 2 (`PROPFIND`, `OPTIONS`, `PUT`, `DELETE`, `MKCOL`, `COPY`, `MOVE`, `LOCK`, `UNLOCK`) with a `davlock` memory zone, compatible with Cloudflare Tunnel, macOS Finder, Windows Explorer, and Rclone.
-  - **SMB / Samba v3 (Port `445`):** Native network drive mounting for **iOS/iPadOS Files ("Connect to Server")**, **macOS Finder (`smb://`)**, **Windows Explorer (`\\ip\`)**, and direct 4K media streaming to **Infuse / VLC** on Apple TV.
-  - **SFTP Server (Port `2222`):** Encrypted SSH File Transfer Protocol for pro clients including **Termius, Cyberduck, Transmit, FileZilla, WinSCP, and FE File Explorer**.
-  - **FTP Server (Port `2121`, Passive `21000–21002`):** High-speed LAN transfers for legacy apps, network scanners, and cameras.
-  - **Built-in Connect Hub:** 1-tap copy cards in the Web UI displaying live connection URLs for all active protocols.
+- **One set of accounts for every protocol:** WebDAV (port `8090`, Ingress `8099`, class 1 & 2 with locks), SMB / Samba (`445`, iOS Files, Finder, Explorer, Infuse), SFTP (`2222`) and FTP / FTPS (`2121`).
+- **Sidebar access (Ingress)** without a second sign-in; a login page and Basic auth on port `8090` for browsers, WebDAV apps and Cloudflare Tunnel.
+- **Shared folders:** turn each Home Assistant folder on or off, read-only or admin-only, from the Web UI or the Configuration tab.
+- **Code editor** with Home Assistant YAML check, **viewers** (PDF, media with mini player, Markdown, hex, backup contents), **Web Terminal**, storage chart, one-tap `/config` snapshot, **share links** with expiry / download limit / password, signed-in devices and audit log.
+- **Follows OmniDrive releases:** each add-on version pins one release of the Docker edition; a new release is picked up automatically within a day.
 
-- **Hybrid Dual-Authentication & iOS Glass Login UI:**
-  - **Web Browser Sessions:** Replaces ugly browser Basic Auth popups with a sleek **iOS Glassmorphism Login Page (`login.html`)** featuring `HMAC-SHA256` 30-day session cookies, password visibility toggle, and 1-tap Sign Out.
-  - **Native App Compatibility:** Seamlessly falls back to standard HTTP Basic Auth in the background when accessed by native WebDAV clients (Finder, Explorer, iOS Files).
-
-- **Professional Cloud Code IDE (Ace Editor):**
-  - **Syntax Highlighting & Mini Map:** One Dark theme for `YAML`, `Python`, `JSON`, `Shell/Bash`, `JS/TS`, `HTML/CSS`, `PHP`, `SQL`, `Markdown`, and `Dockerfile`, paired with a live right-hand **Code Mini Map** for fast scrolling through long configurations.
-  - **Multi-Cursor Editing & Mobile Toolbar:** Supports `Alt/Option + Click` and a dedicated **`✚ Cursor`** chip for simultaneous multi-line edits, alongside `Undo`, `Redo`, `Find & Replace`, `Tab`, `Comment (#)`, font zoom **`A+` / `A-`**, `Word Wrap`, and **`⛶ Zen Mode`**.
-  - **Home Assistant YAML Linter (`js-yaml`):** Real-time syntax validation with native support for Home Assistant tags (`!include`, `!secret`, `!include_dir_merge_named`, `!env_var`) and gutter error annotations.
-  - **Anti-Blank Guard & iOS Glass Dialogs:** Tracks unsaved edits (`● UNSAVED`) and prompts with custom iOS Glass confirmation dialogs before saving, closing with unsaved changes, or deleting files.
-  - **Git Status Integration:** Automatically detects Git repositories, displays the active branch pill (`⎇ main`), and marks modified (`🟡`) or newly added/untracked (`🟢`) files directly in the file list.
-
-- **Advanced Document, Media & Binary Viewers:**
-  - **Direct `PDF.js` Canvas Viewer:** Renders multi-page PDF documents directly in the modal with page navigation and zoom controls (`−` / `＋`) without downloading.
-  - **Pro Media Player & Background Audio:** Plays video and audio (`.mp3`, `.wav`, `.m4a`, `.flac`, `.mp4`, `.mov`) with `↺ -10s` / `↻ +10s` seek, playback speed control (`0.5x` ➔ `2.0x`), and an **Apple Music-style Mini Player** that continues playing audio in the background while browsing folders or editing code.
-  - **Hex / Binary & Archive Inspector:** Inspects binary/database files (`.db`, `.sqlite`, `.bin`) in side-by-side `HEX + ASCII` format, and previews `.zip` and Home Assistant `.tar` backups without extraction.
-
-- **System Operations, Sharing & Security Suite:**
-  - **Integrated Web Terminal (`xterm.js`):** Run shell commands (`df -h`, `ls -la`, `git status`, `git pull`) directly inside the browser. (Can be disabled via config).
-  - **Storage Analytics (Donut Chart):** Visualizes total NVMe disk usage, free space, and per-folder size breakdown (`/config`, `/backup`, `/media`, `/share`, etc.).
-  - **1-Tap Quick Zip Snapshot:** Compresses `/config` or `Automations & Scripts` into a timestamped `.zip` archive inside `/backup` before making risky edits.
-  - **Temporary Expiry Share Links (`/s/<token>`):** Generate public download links for any file/folder (folders are automatically zipped). **New:** Set custom expiry (1 hour to 365 days), limit maximum downloads, and protect the link with its own password.
-  - **Signed-in Devices & Security:** View all active sessions (Device, IP, Last Active), instantly revoke access for suspicious logins, and change passwords securely (hashed with PBKDF2).
-  - **Security Audit Log:** Real-time activity log tracking logins, file edits (`PUT`), deletions (`DELETE`), snapshots, and share-link downloads.
-
-> ⚠️ **Important Security Notes for Home Assistant:**
-> 1. **Change the default password immediately** in the Add-on Configuration tab.
-> 2. **Root Access & Terminal:** By default, `root_access` is `false` and `enable_terminal` is `true`. You can change this in the Add-on Configuration.
-> 3. **Password Sync Quirk:** If you change your password via the Web UI (Security -> Change Password), it updates instantly. However, if you later go to the HA Add-on Configuration tab and click "Save" (even without changing the password), Home Assistant will overwrite your new Web UI password with the old plaintext one in the config. *Always update your password in the HA Add-on Configuration tab to make it permanent.*
-> 4. **Lock Root:** To prevent accidental creation/deletion of files at the absolute root `/`, `lock_root` is set to `true` by default. You must enter a specific folder (like `config` or `media`) to modify files.
+> ⚠️ **Security notes:** set your own password in the Configuration tab (the add-on will not start with the default one); `root_access` is `false` and `enable_terminal` is `true` by default; `lock_root` (default `true`) blocks changes at the top level `/`. Change your password in the Web UI (applies at once to every protocol); in the Configuration tab an **empty password box means "keep the current password"**. Details in the add-on's `DOCS.md`.
 
 ---
 
 ## 🔄 Automatic Update & Versioning Rules (CI/CD Versioning)
 
-The GitHub Actions pipeline in this repository runs fully automatically under the following rules:
-- **Major version bump (`2.x.x` ➔ `3.0.0`):** When an upstream vendor (Cloudflare, Tailscale, Alpine/Nginx/Samba) publishes a new release.
-- **Patch version bump (`3.0.0` ➔ `3.0.1`):** When configuration, scripts, translations, or the internal UI of the repository are updated.
-- **Zero-Broken-Build & Visual Dashboard:** Every update is verified with a full Docker build (`docker build`) and a visual report is published to the GitHub Actions Summary before the release commit is pushed to the `main` branch.
+The GitHub Actions pipelines in this repository run fully automatically under the following rules:
+- **The first number is never raised automatically.** It only changes by hand, for a rewrite (OmniDrive Pro went back to `1.0.0` when it was rewritten on Go).
+- **Minor version (`1.0.x` ➔ `1.1.0`):** a new Alpine / Home Assistant base image (Cloudflared and Tailscale: the binary and the base image changed together).
+- **Patch version (`1.0.0` ➔ `1.0.1`):** a new upstream release (Cloudflared, Tailscale, OmniDrive), Alpine security patches, or code pushed to `main`. A push that sets the version by hand keeps that version.
+- **Zero-Broken-Build & Visual Dashboard:** every update is built for both architectures before the release commit is pushed to `main`, and a report is published to the GitHub Actions summary.
 
 ### 🤖 Automatic maintenance (no pull requests)
 
@@ -92,9 +64,9 @@ Everything below runs on a schedule and commits straight to `main`:
 
 | What | When | How it stays safe |
 | :--- | :--- | :--- |
-| Home Assistant base image, Alpine, Cloudflared, Tailscale, nginx | every 6 h / daily | Each workflow builds both architectures before releasing |
-| **Alpine security patches** for OmniDrive (Samba, OpenSSH, vsftpd, OpenSSL, Python…) | daily | A fingerprint of the package versions changes → image rebuilt with `apk upgrade`, patch release |
-| **Web UI libraries** of OmniDrive (`omnidrive_pro/vendor-fetch.sh`: Ace, marked, DOMPurify, js-yaml, JSZip, pdf.js, xterm.js) | daily | New version is checksum-verified against npm, then a headless-browser test opens the real UI (editor, YAML linter, PDF, ZIP, Markdown, terminal). If the newest major fails, the newest version of the same major is tried; if that fails too, nothing changes |
+| Home Assistant base image, Alpine, Cloudflared, Tailscale | every 6 h / daily | Each workflow builds both architectures before releasing |
+| **OmniDrive** release of the Docker edition (Go web server, API, web UI) | daily | Only a stable release whose image is on GHCR for `amd64` + `arm64`; pinned in `omnidrive_pro/Dockerfile` (`ODP_IMAGE`), patch release |
+| **Alpine security patches** for OmniDrive (Samba, OpenSSH, vsftpd, OpenSSL…) | daily | A fingerprint of the package versions changes → image rebuilt with `apk upgrade`, patch release |
 | **GitHub Actions** used by the workflows (pinned by commit SHA) | weekly (Monday) | Only updated when the new release runs on Node.js 24+ and still has every input/output the workflows use |
 
 **One-time setup for GitHub Actions updates.** GitHub does not allow the built-in token to edit files in `.github/workflows/`, so this one job needs a token of its own:
@@ -115,4 +87,5 @@ Without the secret the weekly job still checks and reports new versions in its s
 3. Paste the following URL and click **Add**:
    ```text
    https://github.com/boystyle2010/ha-addons
+   ```
 4. Find the add-on you want to install (Cloudflared Pro, Tailscale Pro, or OmniDrive Pro), click on it, and select Install.

@@ -432,8 +432,10 @@ jobs:
             FORCE_MIGRATE="true"
             FINAL_VERSION="1.0.0"
           elif [ "$CF_UPDATED" = "true" ] && [ "$ALPINE_UPDATED" = "true" ]; then
+            # The first number is never raised automatically: both components new -> minor
             CUR_MAJOR=$(echo "$CURRENT_ADDON_VERSION" | cut -d. -f1)
-            FINAL_VERSION="$((CUR_MAJOR + 1)).0.0"
+            CUR_MINOR=$(echo "$CURRENT_ADDON_VERSION" | cut -d. -f2)
+            FINAL_VERSION="${CUR_MAJOR}.$(( ${CUR_MINOR:-0} + 1 )).0"
           elif [ "$CF_UPDATED" = "true" ] || [ "$ALPINE_UPDATED" = "true" ] || [ "$MANUAL_CODE_UPDATE" = "true" ]; then
             CUR_MAJOR=$(echo "$CURRENT_ADDON_VERSION" | cut -d. -f1)
             CUR_MINOR=$(echo "$CURRENT_ADDON_VERSION" | cut -d. -f2)

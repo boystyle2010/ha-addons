@@ -400,9 +400,9 @@ jobs:
             CUR_PATCH=$(echo "$CURRENT_VER" | cut -d. -f3)
 
             if [ "$TS_UPDATE" -eq 1 ] && [ "$ALPINE_UPDATE" -eq 1 ]; then
-              NEW_MAJOR=$((CUR_MAJOR + 1))
-              NEW_ADDON_VER="${NEW_MAJOR}.0.0"
-              ADDON_STATUS="🚀 MAJOR → $NEW_ADDON_VER (both components updated)"
+              # The first number is never raised automatically: both components new -> minor
+              NEW_ADDON_VER="${CUR_MAJOR}.$((CUR_MINOR + 1)).0"
+              ADDON_STATUS="🚀 MINOR → $NEW_ADDON_VER (both components updated)"
             else
               NEW_PATCH=$((CUR_PATCH + 1))
               NEW_ADDON_VER="${CUR_MAJOR}.${CUR_MINOR}.${NEW_PATCH}"

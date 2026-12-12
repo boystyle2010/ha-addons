@@ -65,6 +65,7 @@ The second action bar in the Web UI provides five dedicated system administratio
    - **Backup Entire `/config` Folder:** Compresses all YAML configurations, `custom_components`, and `.storage` (excluding heavy database/log files) into `/backup/quick_config_YYYYMMDD_HHMMSS.zip`.
    - **Backup Automations & Scripts Only:** Creates a fast, lightweight `.zip` snapshot of your automations, scripts, scenes, and packages.
 4. **Connect (`Multi-Protocol Connect Hub`):**
+   - **Shared folders** (admins): turn each Home Assistant folder on or off, make it read-only or admin-only. The change is written to the add-on configuration and applied to SMB at once (connected SMB clients reconnect to pick it up).
    - Displays live connection URLs with 1-tap copy. **SMB, SFTP and FTP** always show the Home Assistant **LAN IP** (auto-detected, or set with `lan_ip`) because they only work inside your network. **WebDAV** shows your own domain (`public_url`), or the address you are browsing from when it is empty.
 5. **Security (`Devices, Shares & Audit`):**
    - **Signed-in Devices:** View every active session (Device type, IP, Last Active). Instantly sign out any suspicious device or click **Sign Out All & Rotate Key** if you suspect a leak.
@@ -99,7 +100,7 @@ The second action bar in the Web UI provides five dedicated system administratio
 | `trusted_proxies` | `172.30.33.0/24,127.0.0.1` | Reverse proxies / Cloudflare Tunnel allowed to tell the add-on the real client IP (audit log, rate limits, login lockout). `none` disables it. |
 | `share_zip_max_mb` | `2048` | Largest folder (MB) that can be downloaded as a zip through a share link. |
 | `users` | `[...]` | List of `{ username, password }` accounts shared by all protocols. Password box: empty = keep, typed = create/reset (see section 4). |
-| `shares` | `[...]` | List of mapped Home Assistant directories (`config`, `addon_configs`, `addons`, `backup`, `media`, `share`, `ssl`). |
+| `shares` | `[...]` | List of mapped Home Assistant directories (`config`, `addon_configs`, `addons`, `backup`, `media`, `share`, `ssl`). Per share: `read_only`, `allowed_users`, and optional `enabled: false` (hidden everywhere) / `admin_only: true` (admins only). Admins can change these from the Web UI too: **Tools → Connect → Shared folders** (saved to this configuration, no restart). |
 
 ---
 
@@ -140,3 +141,15 @@ All enabled protocols share the exact same `users` credentials and directory str
 2. Create a Public Hostname (e.g., `drive.yourdomain.com`) pointing to `http://<HOME_ASSISTANT_IP>:8090`.
 3. **Web Browser Access:** Open `https://drive.yourdomain.com` in Safari or Chrome to sign in via the **iOS Glassmorphism Login UI**.
 4. **Native WebDAV Mount:** Enter `https://drive.yourdomain.com/` in macOS Finder (`Cmd + K`), Windows Explorer, or iOS Files.
+
+---
+
+## 🧩 6. How the add-on is built
+
+Since **1.0.0** the add-on runs the same program as the Docker edition ([`boystyle2010/omnidrive-pro-docker`](https://github.com/boystyle2010/omnidrive-pro-docker)): one web server + WebDAV server + API written in **Go**, with the same web UI. There is no nginx and no Python in the add-on any more. In Home Assistant mode it adds:
+- **Ingress** on port `8099`, accepted only from the Home Assistant proxy: you are signed in as the first admin account, without a password.
+- **Accounts and options in the Configuration tab**: passwords changed in the Web UI are stored by the add-on (`/data/wpro/users.json`); Shared folders and password clearing are written back through the Supervisor.
+- **Updates** appear in Home Assistant (**Settings → Add-ons → OmniDrive Pro**). Settings → About in the Web UI shows the add-on version.
+
+Each add-on release pins one OmniDrive release; a new OmniDrive release is picked up automatically within a day as a new patch version of the add-on.
+

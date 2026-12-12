@@ -64,7 +64,7 @@ configuration:
     description: "Manage accounts and roles: 'admin' has full access (Web UI, WebDAV, SMB, SFTP, FTP, Terminal, Snapshot, Chmod); 'user' is limited to Web UI, WebDAV, and SMB on shares allowed under Shares (Terminal, SFTP, FTP, and admin actions are blocked). If role is omitted, the first user defaults to admin and others default to user. PASSWORD FIELD: leave EMPTY to keep the current password (auto-cleared after applying); enter a password to create an account or RESET it across all protocols."
   shares:
     name: Shared Directories & Permissions
-    description: "Configure Home Assistant directories exposed across OmniDrive Pro. Set 'read_only: true' to block writes/deletes. Use 'allowed_users' (e.g. ['admin'] or ['guest']) to restrict access per share; leave empty [] to allow all users. Admin accounts always have access to all shares."
+    description: "Configure Home Assistant directories exposed across OmniDrive Pro. Set 'read_only: true' to block writes/deletes. Use 'allowed_users' (e.g. ['admin'] or ['guest']) to restrict access per share; leave empty [] to allow all users. Admin accounts always have access to all shares. Optional: 'enabled: false' hides a share everywhere, 'admin_only: true' limits it to admins. Admins can also change shares from the Web UI (Tools → Connect → Shared folders)."
 network:
   8090/tcp: Web UI, WebDAV Server & Public Share Links (can be remapped to another host port if 8090 is in use)
   445/tcp: SMB / Samba Server Port (iOS Files, macOS Finder, Windows Explorer)

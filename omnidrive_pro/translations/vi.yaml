@@ -64,7 +64,7 @@ configuration:
     description: "Quản lý tài khoản và vai trò (role): 'admin' có toàn quyền (Web UI, WebDAV, SMB, SFTP, FTP, Terminal, Snapshot, Chmod); 'user' chỉ truy cập Web UI, WebDAV và SMB trong phạm vi thư mục được cấp phép tại mục Shares (bị chặn Terminal, SFTP, FTP và các thao tác quản trị). Nếu không ghi role, tài khoản đầu tiên là admin, các tài khoản sau là user. Ô MẬT KHẨU: để TRỐNG = giữ mật khẩu hiện tại (add-on tự xoá trắng sau khi áp dụng); nhập mới = tạo tài khoản hoặc ĐẶT LẠI mật khẩu trên mọi giao thức."
   shares:
     name: Danh sách thư mục hệ thống & Quyền truy cập (Shares)
-    description: "Cấu hình các thư mục chia sẻ qua OmniDrive Pro. Đặt 'read_only: true' để chỉ cho xem/tải. Điền 'allowed_users' (ví dụ: ['admin'] hoặc ['guest']) để giới hạn người dùng được truy cập; để trống [] = mọi tài khoản đều xem được. Tài khoản 'admin' luôn có quyền truy cập tất cả thư mục."
+    description: "Cấu hình các thư mục chia sẻ qua OmniDrive Pro. Đặt 'read_only: true' để chỉ cho xem/tải. Điền 'allowed_users' (ví dụ: ['admin'] hoặc ['guest']) để giới hạn người dùng được truy cập; để trống [] = mọi tài khoản đều xem được. Tài khoản 'admin' luôn có quyền truy cập tất cả thư mục. Tuỳ chọn: 'enabled: false' ẩn thư mục ở mọi nơi, 'admin_only: true' chỉ cho admin. Admin cũng đổi được trong giao diện web (Tools → Connect → Shared folders)."
 network:
   8090/tcp: Cổng Web UI, WebDAV Server & Link chia sẻ tạm thời (có thể đổi sang cổng khác nếu bị trùng)
   445/tcp: Cổng SMB / Samba Server (iOS Files, macOS Finder, Windows)
