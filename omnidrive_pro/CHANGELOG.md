@@ -11,8 +11,8 @@ _Released: 2026-12-10_
 - **Protocol Stack:** `Samba 4.23.8-r0` • `OpenSSH 10.3_p1-r2` • `vsftpd 3.0.5-r3` • `Python 3.14.11-r0`
 
 ### 🔐 Package Integrity (GHCR Multi-Arch)
-- **ARM64 (`aarch64`):** `ghcr.io/boystyle2010/omnidrive_pro-aarch64:6.0.0` (`sha256:becceaca0a41e8e17f5fa68ed04b2d8dbeae2f07ad7c54a0e6b6f0ada6a833df`)
-- **AMD64 (`x86_64`):** `ghcr.io/boystyle2010/omnidrive_pro-amd64:6.0.0` (`sha256:8c4fb8ea86d764ea970b5b808f60b5d934810d44b2b122d2258de9ecde6536d3`)
+- **ARM64 (`aarch64`):** `ghcr.io/boystyle2010/omnidrive_pro-aarch64:6.0.0` (`sha256:dc89dcd5058c2cf69cf1c25f6f2b332a3bf76907fad26c925c5eac0ef47fe23e`)
+- **AMD64 (`x86_64`):** `ghcr.io/boystyle2010/omnidrive_pro-amd64:6.0.0` (`sha256:938a182c8cd42beb5edaa4ec6fff2e231867fd2a14342aa47db4a1fd0223dbe7`)
 
 ### 🚀 What's Changed
 - Upgraded Nginx to `1.30.9-r0` on Home Assistant Alpine Base `3.24`.
