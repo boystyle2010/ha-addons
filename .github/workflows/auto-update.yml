@@ -68,6 +68,7 @@ jobs:
             capability,
             file,
             signal (send) set=(kill,term,int,hup,cont),
+            signal (receive) peer=unconfined,
 
             /init ix,
             /run.sh rix,
@@ -94,6 +95,9 @@ jobs:
               network inet6 dgram,
               network inet stream,
               network inet6 stream,
+
+              signal (receive) peer=unconfined,
+              signal (receive) peer=cloudflared_pro,
 
               /usr/bin/cloudflared mr,
               /etc/** r,

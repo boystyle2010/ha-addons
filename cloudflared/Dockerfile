@@ -37,9 +37,8 @@ RUN ARCH_CHECK="${TARGETARCH:-${BUILD_ARCH}}" && \
 COPY run.sh /run.sh
 RUN sed -i 's/\r$//' /run.sh && chmod a+x /run.sh
 
-# Healthcheck
-HEALTHCHECK --interval=30s --timeout=10s --start-period=30s --retries=3 \
-    CMD pgrep cloudflared > /dev/null || exit 1
+# No HEALTHCHECK: cloudflared is PID 1 (run.sh ends with exec), so the container stops by itself if it dies.
+# A Docker healthcheck made the Supervisor wait for the first check (about 30 s) before the add-on counted as started.
 
 # Ép chạy trực tiếp qua bashio để tránh lỗi syntax "(" của /bin/sh
 CMD [ "/usr/bin/with-contenv", "bashio", "/run.sh" ]
