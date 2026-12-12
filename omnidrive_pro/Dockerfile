@@ -3,7 +3,7 @@
 # configuration, Supervisor). They are taken from the published Docker image: one source, already built and tested
 # there (Tailwind CSS, front-end libraries, UI build id). The Go program is static (CGO_ENABLED=0), so it runs on
 # the Home Assistant base image. The workflow pins ODP_IMAGE to a released version; the dev branch pins a :dev-<commit> tag (a plain :dev may stay cached by Home Assistant).
-ARG ODP_IMAGE=ghcr.io/boystyle2010/omnidrive-pro-docker:dev-9e85ebb
+ARG ODP_IMAGE=ghcr.io/boystyle2010/omnidrive-pro-docker:dev-aaba7e7
 FROM ${ODP_IMAGE} AS odp
 
 # Base image đa kiến trúc (aarch64 + amd64)
