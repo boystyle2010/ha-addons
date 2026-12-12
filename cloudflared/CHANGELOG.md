@@ -1,12 +1,12 @@
 # Changelog
 
-## 1.1.6
-_Released: 2026-12-04_
+## 1.1.7
+_Released: 2026-12-12_
 
 ### 📦 Component & Version Matrix
-- **Add-on Release:** Bumped from `v1.1.5` ➡️ **`v1.1.6`**
+- **Add-on Release:** Bumped from `v1.1.6` ➡️ **`v1.1.7`**
 - **Supported Architectures:** `aarch64` (ARM64) & `amd64` (x86_64)
-- **Cloudflared Engine:** Updated from `2026.11.2` ➡️ **`2026.12.0`** *(arm64 & amd64 binaries verified)*
+- **Cloudflared Engine:** `2026.12.0` *(arm64 & amd64 binaries verified)*
 - **Alpine Base Image:** `Alpine 3.24` *(Home Assistant official base)*
 - **Official Links:** [GitHub Release 2026.12.0](https://github.com/cloudflare/cloudflared/releases/tag/2026.12.0) • [Cloudflared Changelog](https://github.com/cloudflare/cloudflared/blob/master/CHANGES.md)
 
