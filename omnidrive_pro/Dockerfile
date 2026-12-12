@@ -1,48 +1,41 @@
-# Base image đa kiến trúc (aarch64 + amd64) - thay thế hoàn toàn build.yaml
+# OmniDrive Pro add-on 7.x: the same Go web server + API and the same UI as the Docker image
+# (boystyle2010/omnidrive-pro-docker), started in Home Assistant mode (Ingress port, accounts from the add-on
+# configuration, Supervisor). They are taken from the published Docker image: one source, already built and tested
+# there (Tailwind CSS, front-end libraries, UI build id). The Go program is static (CGO_ENABLED=0), so it runs on
+# the Home Assistant base image. The workflow pins ODP_IMAGE to a released version; the dev branch uses :dev.
+ARG ODP_IMAGE=ghcr.io/boystyle2010/omnidrive-pro-docker:dev
+FROM ${ODP_IMAGE} AS odp
+
+# Base image đa kiến trúc (aarch64 + amd64)
 FROM ghcr.io/home-assistant/base:3.24
 
-# Phiên bản nginx mà workflow đã kiểm tra trên Alpine. Không ghim cứng trong apk (Alpine xóa bản -rN cũ khỏi kho,
-# ghim sẽ làm hỏng build), nhưng dùng ARG trong RUN để làm mới cache khi đổi và in ra bản thực sự được cài.
-ARG NGINX_VERSION=1.30.9-r0
 # Dấu vân tay phiên bản các gói Alpine quan trọng (Samba, OpenSSH, vsftpd, OpenSSL...). Workflow cập nhật giá trị
 # này mỗi khi Alpine phát hành bản vá -> lớp cài gói bên dưới được build lại với 'apk upgrade'.
 ARG APK_FINGERPRINT=83dea716ce7e99fb
 
-# Install Nginx + WebDAV/FancyIndex, Python3, Git, Zip, plus Samba (SMB), OpenSSH (SFTP) & vsftpd (FTP)
-RUN echo "Target nginx package: ${NGINX_VERSION} | packages: ${APK_FINGERPRINT}" \
+# Samba (SMB), OpenSSH (SFTP), vsftpd (FTP) + tools of the API / Terminal (git, zip, openssl...). No nginx, no Python.
+RUN echo "Packages: ${APK_FINGERPRINT}" \
     && apk update && apk upgrade --no-cache && apk add --no-cache \
-    nginx \
-    nginx-mod-http-dav-ext \
-    nginx-mod-http-fancyindex \
     jq \
     bash \
     tzdata \
-    python3 \
+    curl \
     git \
     zip \
+    unzip \
     samba \
+    samba-common-tools \
     openssh \
     vsftpd \
     shadow \
     openssl \
-    && echo "Installed: $(nginx -v 2>&1)"
+    && mkdir -p /var/webdav_root /data/wpro /var/run/vsftpd/empty /etc/ssh
 
-# Create working directories for Nginx, Multi-Protocol daemons & Pro API
-RUN mkdir -p \
-    /run/nginx \
-    /var/lib/nginx/tmp/client_body \
-    /var/webdav_root \
-    /usr/share/nginx/fancyindex \
-    /data/wpro \
-    /var/run/vsftpd/empty \
-    /etc/ssh
-
-COPY fancyindex/ /usr/share/nginx/fancyindex/
-COPY icon.png /usr/share/nginx/fancyindex/icon.png
-
-# Front-end libraries (Ace, marked, DOMPurify, js-yaml, JSZip, pdf.js, xterm.js): pinned versions, SHA-256 verified
-COPY vendor-fetch.sh /tmp/vendor-fetch.sh
-RUN sh /tmp/vendor-fetch.sh /usr/share/nginx/fancyindex/vendor && rm -f /tmp/vendor-fetch.sh
+# Web server + API ("omnidrive", "omnidrive api") and the built UI (served at /.fancyindex/)
+COPY --from=odp /usr/local/bin/omnidrive /usr/local/bin/omnidrive
+COPY --from=odp /usr/share/omnidrive/ui/ /usr/share/omnidrive/ui/
+RUN /usr/local/bin/omnidrive -h 2>&1 | grep -q -- '-ingress-listen' \
+    || { echo "ODP_IMAGE has no Home Assistant mode (-ingress-listen): use an omnidrive-pro-docker image with the add-on mode"; exit 1; }
 
 COPY run.sh /
 RUN sed -i 's/\r$//' /run.sh && chmod a+x /run.sh
