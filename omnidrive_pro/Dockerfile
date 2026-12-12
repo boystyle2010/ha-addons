@@ -11,7 +11,7 @@ FROM ghcr.io/home-assistant/base:3.24
 
 # Dấu vân tay phiên bản các gói Alpine quan trọng (Samba, OpenSSH, vsftpd, OpenSSL...). Workflow cập nhật giá trị
 # này mỗi khi Alpine phát hành bản vá -> lớp cài gói bên dưới được build lại với 'apk upgrade'.
-ARG APK_FINGERPRINT=83dea716ce7e99fb
+ARG APK_FINGERPRINT=a19ce1146546d70e
 
 # Samba (SMB), OpenSSH (SFTP), vsftpd (FTP) + tools of the API / Terminal (git, zip, openssl...). No nginx, no Python.
 RUN echo "Packages: ${APK_FINGERPRINT}" \

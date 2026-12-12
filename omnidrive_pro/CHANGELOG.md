@@ -11,8 +11,8 @@ _Released: 2026-12-12_
 - **Protocol Stack:** Samba • OpenSSH • vsftpd
 
 ### 🔐 Package Integrity (GHCR Multi-Arch)
-- **ARM64 (`aarch64`):** `ghcr.io/boystyle2010/omnidrive_pro-aarch64:1.0.0`
-- **AMD64 (`x86_64`):** `ghcr.io/boystyle2010/omnidrive_pro-amd64:1.0.0`
+- **ARM64 (`aarch64`):** `ghcr.io/boystyle2010/omnidrive_pro-aarch64:1.0.0` (`sha256:1bec67aa096d3770f8070f29b4a66e07902306215f087eb7b204516850d13a57`)
+- **AMD64 (`x86_64`):** `ghcr.io/boystyle2010/omnidrive_pro-amd64:1.0.0` (`sha256:17b3cd85cf8a99e77df6e82941cf9014be419ab72d43603d153f1958265c0e33`)
 
 ### 🚀 What's Changed
 - **Rewritten on Go:** the add-on now runs the same program as the Docker edition: one web server, WebDAV server and API written in Go. nginx and Python are gone, folder listings and WebDAV are faster, and the start script went from about 2,000 to 480 lines.
