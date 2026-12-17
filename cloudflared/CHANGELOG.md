@@ -1,13 +1,32 @@
 # Changelog
 
-## 1.1.8
+## 1.1.9
 _Released: 2026-12-17_
 
 ### 📦 Component & Version Matrix
-- **Add-on Release:** Bumped from `v1.1.7` ➡️ **`v1.1.8`**
+- **Add-on Release:** Bumped from `v1.1.8` ➡️ **`v1.1.9`**
 - **Supported Architectures:** `aarch64` (ARM64) & `amd64` (x86_64)
-- **Cloudflared Engine:** Updated from `2026.12.0` ➡️ **`2026.12.1`** *(arm64 & amd64 binaries verified)*
+- **Cloudflared Engine:** Updated from `2026.12.1` ➡️ **`2026.12.2`** *(arm64 & amd64 binaries verified)*
 - **Alpine Base Image:** `Alpine 3.24` *(Home Assistant official base)*
+- **Official Links:** [GitHub Release 2026.12.2](https://github.com/cloudflare/cloudflared/releases/tag/2026.12.2) • [Cloudflared Changelog](https://github.com/cloudflare/cloudflared/blob/master/CHANGES.md)
+
+### 🔐 Binary Integrity (Multi-Arch: aarch64 & amd64)
+- **ARM64 (`aarch64`):** `cloudflared-linux-arm64`
+  - **SHA256:** `4dcab96c353485a9b7f3919c2762f2875560553469460c821a696b6f16e2d947`
+- **AMD64 (`x86_64`):** `cloudflared-linux-amd64`
+  - **SHA256:** `758796d8fdea3c095a6899865e50a7a80b99d12d63a6e0e881ac14dcb1da51c2`
+
+### 🚀 What's Changed in Cloudflared 2026.12.2
+- `cloudflared` now requires TLS 1.3 for tunnel connections to the edge.
+
+---
+
+## Cloudflared 2026.12.1
+_Released: 2026-12-16_
+
+### 📦 Component & Version Matrix
+- **Cloudflared Engine:** `2026.12.1` *(arm64 & amd64 binaries verified)*
+- **Alpine Base Image:** `Alpine 3.24`
 - **Official Links:** [GitHub Release 2026.12.1](https://github.com/cloudflare/cloudflared/releases/tag/2026.12.1) • [Cloudflared Changelog](https://github.com/cloudflare/cloudflared/blob/master/CHANGES.md)
 
 ### 🔐 Binary Integrity (Multi-Arch: aarch64 & amd64)
@@ -73,29 +92,6 @@ _Released: 2026-11-23_
 - chore: Update Google Distroless image digests
 - TUN-11396: Bump golang.org/x/net and golang.org/x/crypto
 - TUN-11362: Read the whole protocol version of a tunnel stream
-
----
-
-## Cloudflared 2026.11.1
-_Released: 2026-11-17_
-
-### 📦 Component & Version Matrix
-- **Cloudflared Engine:** `2026.11.1` *(arm64 & amd64 binaries verified)*
-- **Alpine Base Image:** `Alpine 3.24`
-- **Official Links:** [GitHub Release 2026.11.1](https://github.com/cloudflare/cloudflared/releases/tag/2026.11.1) • [Cloudflared Changelog](https://github.com/cloudflare/cloudflared/blob/master/CHANGES.md)
-
-### 🔐 Binary Integrity (Multi-Arch: aarch64 & amd64)
-- **ARM64 (`aarch64`):** `cloudflared-linux-arm64`
-  - **SHA256:** `b155cec3e48e489cfb8e5c602769fb8c771083018d8881d68b4d18a791567c5a`
-- **AMD64 (`x86_64`):** `cloudflared-linux-amd64`
-  - **SHA256:** `97bb3b02d23a5980fc9c15a1a270e692da1923f103f920d5b16d4931d5ab55e7`
-
-### 🚀 What's Changed in Cloudflared 2026.11.1
-- Release 2026.11.1
-- chore: Update base images to latest versions
-- TUN-11062: Reconnect on account region changes
-- fix: Allow quick tunnels to fall back to HTTP/2
-- VULN-187395: Bump OpenTelemetry to 1.47.0
 
 ---
 
