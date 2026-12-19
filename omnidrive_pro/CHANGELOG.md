@@ -1,5 +1,24 @@
 # Changelog
 
+## 1.0.5
+_Released: 2026-12-19_
+
+### 📦 Component & Version Matrix
+- **Add-on Release:** Bumped from `v1.0.4` ➡️ **`v1.0.5`**
+- **Supported Architectures:** `aarch64` (ARM64) & `amd64` (x86_64) *(Pre-built GHCR Package)*
+- **Alpine Base Image:** `Alpine 3.24` *(Home Assistant official base)*
+- **OmniDrive (Go web server, API & web UI):** [`v1.1.32`](https://github.com/boystyle2010/omnidrive-pro-docker/releases/tag/v1.1.32) *(`ghcr.io/boystyle2010/omnidrive-pro-docker:1.1.32`)*
+- **Protocol Stack:** `Samba 4.23.14-r0` • `OpenSSH 10.3_p1-r2` • `vsftpd 3.0.5-r3`
+
+### 🔐 Package Integrity (GHCR Multi-Arch)
+- **ARM64 (`aarch64`):** `ghcr.io/boystyle2010/omnidrive_pro-aarch64:1.0.5` (`sha256:2eea37ad3fb422b30a6683c1a2e5ea7ecf9f6f2e67342feaa41f77e0123c7aec`)
+- **AMD64 (`x86_64`):** `ghcr.io/boystyle2010/omnidrive_pro-amd64:1.0.5` (`sha256:08dae0b07466f310603ef80f2de099a127efa24fffe0ca2dc496f35a3e23f93c`)
+
+### 🚀 What's Changed
+- **OmniDrive:** web server, API and web UI updated to [`v1.1.32`](https://github.com/boystyle2010/omnidrive-pro-docker/releases/tag/v1.1.32).
+
+---
+
 ## 1.0.3
 _Released: 2026-12-18_
 
