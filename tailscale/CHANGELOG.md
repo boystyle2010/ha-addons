@@ -1,12 +1,32 @@
 # Changelog
 
-## 1.0.12
+## 1.0.13
+_Released: 2026-12-25_
+
+### 📦 Component & Version Matrix
+- **Add-on Release:** Bumped from `v1.0.12` ➡️ **`v1.0.13`**
+- **Tailscale Engine:** `v1.106.6` *(arm64 & amd64 verified)*
+- **Alpine Base Image:** `Alpine 3.24` *(Home Assistant official base)*
+- **Official Links:** [GitHub Release v1.106.6](https://github.com/tailscale/tailscale/releases/tag/v1.106.6) • [Official Tailscale Changelog](https://tailscale.com/changelog#client)
+
+### 🔐 Binary Integrity (aarch64 & amd64)
+- **Package:** `tailscale_1.106.7_arm64.tgz`
+- **SHA256 (arm64):** `Verified via pkgs.tailscale.com`
+- **Package:** `tailscale_1.106.7_amd64.tgz`
+- **SHA256 (amd64):** `Verified via pkgs.tailscale.com`
+
+### 🚀 What's Changed in Tailscale v1.106.7
+- An issue that prevented the Android app from starting is resolved.
+- Tailscale network flow logs and configuration audit logs can be streamed to Google Security Operations (SecOps) .
+
+---
+
+## Tailscale v1.106.6
 _Released: 2026-12-15_
 
 ### 📦 Component & Version Matrix
-- **Add-on Release:** Bumped from `v1.0.11` ➡️ **`v1.0.12`**
-- **Tailscale Engine:** Updated from `v1.106.5` ➡️ **`v1.106.6`** *(arm64 & amd64 verified)*
-- **Alpine Base Image:** `Alpine 3.24` *(Home Assistant official base)*
+- **Tailscale Engine:** `v1.106.6` *(arm64 & amd64 verified)*
+- **Alpine Base Image:** `Alpine 3.24`
 - **Official Links:** [GitHub Release v1.106.6](https://github.com/tailscale/tailscale/releases/tag/v1.106.6) • [Official Tailscale Changelog](https://tailscale.com/changelog#client)
 
 ### 🔐 Binary Integrity (aarch64 & amd64)
@@ -65,34 +85,6 @@ _Released: 2026-12-04_
 ### 🚀 What's Changed in Tailscale v1.106.4
 - tailscale status --verbose shows a hybrid-pq label, and tailscale status --json reports "Protocol": "wg-v1-ts-pqh-v1" , when the connection to another node is using ML-KEM-768 ( Noise IKhfs ).
 - The About... option in the system tray menu shows Tailscale version information.
-
----
-
-## Tailscale v1.106.3
-_Released: 2026-12-02_
-
-### 📦 Component & Version Matrix
-- **Tailscale Engine:** `v1.106.3` *(arm64 & amd64 verified)*
-- **Alpine Base Image:** `Alpine 3.24`
-- **Official Links:** [GitHub Release v1.106.3](https://github.com/tailscale/tailscale/releases/tag/v1.106.3) • [Official Tailscale Changelog](https://tailscale.com/changelog#client)
-
-### 🔐 Binary Integrity (aarch64 & amd64)
-- **Package:** `tailscale_1.106.3_arm64.tgz`
-- **SHA256 (arm64):** `d02e91069fcb8cb6031cfc00d406db240905adc2f89d5937bd6a5d402ef4f2cb`
-- **Package:** `tailscale_1.106.3_amd64.tgz`
-- **SHA256 (amd64):** `ac5448a454988d2463aca4676ba90a930d4c810169c1fd691c20c046692435e2`
-
-### 🚀 What's Changed in Tailscale v1.106.3
-- WireGuard handshakes between peers on Tailscale v1.106 or later include ML-KEM-768 ( Noise IKhfs ), protecting against store now, decrypt later post-quantum attacks.
-- Auto generation of ID tokens for the workload identity federation authentication flow is supported on Microsoft Azure.
-- The auth-exchange-attempts flag in tailscale up specifies the number of workload identity federation or OAuth client token exchange flow attempts.
-- An issue where client logs could stop uploading after a network outage until Tailscale was restarted is resolved.
-- An issue where tailscale status briefly displayed irrelevant health warnings during Tailscale startup is resolved.
-- Throughput improves when Tailscale communicates with multiple peers concurrently.
-- An issue where tailscale status failed to report when a newer Tailscale version was available is resolved.
-- Windowed UI mode ( beta ) is available on 64-bit devices running Windows 10 version 1903 or later with side loading enabled and is installed by default on eligible devices .
-- The HideWindowedUI system policy blocks the use of the Windowed UI mode on Windows.
-- The HiddenNetworkDevices system policy is available on Windows.
 
 ---
 
