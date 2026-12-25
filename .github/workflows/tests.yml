@@ -51,3 +51,6 @@ jobs:
 
       - name: "🚚 Release scripts"
         run: /usr/bin/python3 .github/scripts/release_test.py
+
+      - name: "📝 Changelog of Cloudflared and Tailscale"
+        run: /usr/bin/python3 .github/scripts/addon_changelog_test.py

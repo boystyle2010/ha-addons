@@ -186,6 +186,11 @@ jobs:
               "https://api.github.com/repos/tailscale/tailscale/releases?per_page=10")
 
             if [ -n "$RELEASES" ]; then
+              # Only up to the version in the image; our own commits; the add-on's earlier entries are kept
+              RELEASES=$(echo "$RELEASES" | python3 .github/scripts/addon_changelog.py upto "${CUR_TAG}")
+              LIMIT=$(echo "$RELEASES" | python3 .github/scripts/addon_changelog.py count "${CUR_TAG}" "${CUR_TAG}")
+              ADDON_NOTES=$(python3 .github/scripts/addon_changelog.py notes tailscale tailscale)
+              OLDER=$(python3 .github/scripts/addon_changelog.py older tailscale tailscale "${VER}")
               mapfile -t TAG_LIST < <(echo "$RELEASES" | jq -r '.[] | select(.draft == false and .prerelease == false) | .tag_name' | grep -E '^v[0-9]+\.[0-9]+\.[0-9]+$')
               mapfile -t DATE_LIST < <(echo "$RELEASES" | jq -r '.[] | select(.draft == false and .prerelease == false and (.tag_name | test("^v[0-9]+\\.[0-9]+\\.[0-9]+$"))) | .published_at' | cut -d'T' -f1)
 
@@ -221,14 +226,16 @@ jobs:
                     echo "- **Official Links:** [GitHub Release ${TAG}](https://github.com/tailscale/tailscale/releases/tag/${TAG}) • [Official Tailscale Changelog](https://tailscale.com/changelog#client)"
                   fi
                   echo ""
+                  if [ "$COUNT" -eq 0 ] && [ -n "$ADDON_NOTES" ]; then printf '%s\n\n' "$ADDON_NOTES"; fi
                   echo "${NOTES}"
                   echo ""
                   echo "---"
                   echo ""
 
                   COUNT=$((COUNT + 1))
-                  [ "$COUNT" -ge 4 ] && break
+                  [ "$COUNT" -ge "$LIMIT" ] && break
                 done
+                [ -z "$OLDER" ] || printf '%s\n' "$OLDER"
               } > "$D/CHANGELOG.md"
             fi
           fi
@@ -468,6 +475,11 @@ jobs:
           RELEASES=$(curl -sfL -H "Authorization: Bearer $GH_TOKEN" \
             "https://api.github.com/repos/tailscale/tailscale/releases?per_page=10")
 
+          # Only up to the version in the image; our own commits; the add-on's earlier entries are kept
+          RELEASES=$(echo "$RELEASES" | python3 .github/scripts/addon_changelog.py upto "${NEW_TAG}")
+          LIMIT=$(echo "$RELEASES" | python3 .github/scripts/addon_changelog.py count "${NEW_TAG}" "${OLD_TS}")
+          ADDON_NOTES=$(python3 .github/scripts/addon_changelog.py notes tailscale tailscale)
+          OLDER=$(python3 .github/scripts/addon_changelog.py older tailscale tailscale "${NEW_ADDON_VER}")
           mapfile -t TAG_LIST < <(echo "$RELEASES" | jq -r '.[] | select(.draft == false and .prerelease == false) | .tag_name' | grep -E '^v[0-9]+\.[0-9]+\.[0-9]+$')
           mapfile -t DATE_LIST < <(echo "$RELEASES" | jq -r '.[] | select(.draft == false and .prerelease == false and (.tag_name | test("^v[0-9]+\\.[0-9]+\\.[0-9]+$"))) | .published_at' | cut -d'T' -f1)
 
@@ -511,14 +523,16 @@ jobs:
                 echo "- **Official Links:** [GitHub Release ${TAG}](https://github.com/tailscale/tailscale/releases/tag/${TAG}) • [Official Tailscale Changelog](https://tailscale.com/changelog#client)"
               fi
               echo ""
+              if [ "$COUNT" -eq 0 ] && [ -n "$ADDON_NOTES" ]; then printf '%s\n\n' "$ADDON_NOTES"; fi
               echo "${NOTES}"
               echo ""
               echo "---"
               echo ""
 
               COUNT=$((COUNT + 1))
-              [ "$COUNT" -ge 4 ] && break
+              [ "$COUNT" -ge "$LIMIT" ] && break
             done
+            [ -z "$OLDER" ] || printf '%s\n' "$OLDER"
           } > tailscale/CHANGELOG.md
 
       # ------------------------------------------------------------------

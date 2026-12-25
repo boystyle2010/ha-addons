@@ -301,6 +301,11 @@ jobs:
               "https://api.github.com/repos/cloudflare/cloudflared/releases?per_page=10")
 
             if [ -n "$RELEASES" ]; then
+              # Only up to the version in the image; our own commits; the add-on's earlier entries are kept
+              RELEASES=$(echo "$RELEASES" | python3 .github/scripts/addon_changelog.py upto "${CUR_CF}")
+              LIMIT=$(echo "$RELEASES" | python3 .github/scripts/addon_changelog.py count "${CUR_CF}" "${CUR_CF}")
+              ADDON_NOTES=$(python3 .github/scripts/addon_changelog.py notes cloudflared cloudflared)
+              OLDER=$(python3 .github/scripts/addon_changelog.py older cloudflared cloudflared "${VER}")
               mapfile -t REL_ARRAY < <(echo "$RELEASES" | jq -c '.[] | select(.draft == false and .prerelease == false)')
 
               {
@@ -342,14 +347,16 @@ jobs:
                     echo "- **Official Links:** [GitHub Release ${TAG}](https://github.com/cloudflare/cloudflared/releases/tag/${TAG}) • [Cloudflared Changelog](https://github.com/cloudflare/cloudflared/blob/master/CHANGES.md)"
                   fi
                   echo ""
+                  if [ "$COUNT" -eq 0 ] && [ -n "$ADDON_NOTES" ]; then printf '%s\n\n' "$ADDON_NOTES"; fi
                   echo "${NOTES}"
                   echo ""
                   echo "---"
                   echo ""
 
                   COUNT=$((COUNT + 1))
-                  [ "$COUNT" -ge 4 ] && break
+                  [ "$COUNT" -ge "$LIMIT" ] && break
                 done
+                [ -z "$OLDER" ] || printf '%s\n' "$OLDER"
               } > "$D/CHANGELOG.md"
             fi
           fi
@@ -526,6 +533,11 @@ jobs:
               "https://api.github.com/repos/cloudflare/cloudflared/releases?per_page=10" || echo "")
 
             if [ -n "$RELEASES" ]; then
+              # Only up to the version in the image; our own commits; the add-on's earlier entries are kept
+              RELEASES=$(echo "$RELEASES" | python3 .github/scripts/addon_changelog.py upto "${NEW_CF}")
+              LIMIT=$(echo "$RELEASES" | python3 .github/scripts/addon_changelog.py count "${NEW_CF}" "${CUR_CF}")
+              ADDON_NOTES=$(python3 .github/scripts/addon_changelog.py notes cloudflared cloudflared)
+              OLDER=$(python3 .github/scripts/addon_changelog.py older cloudflared cloudflared "${FINAL_VERSION}")
               mapfile -t REL_ARRAY < <(echo "$RELEASES" | jq -c '.[] | select(.draft == false and .prerelease == false)')
 
               {
@@ -575,14 +587,16 @@ jobs:
                     echo "- **Official Links:** [GitHub Release ${TAG}](https://github.com/cloudflare/cloudflared/releases/tag/${TAG}) • [Cloudflared Changelog](https://github.com/cloudflare/cloudflared/blob/master/CHANGES.md)"
                   fi
                   echo ""
+                  if [ "$COUNT" -eq 0 ] && [ -n "$ADDON_NOTES" ]; then printf '%s\n\n' "$ADDON_NOTES"; fi
                   echo "${NOTES}"
                   echo ""
                   echo "---"
                   echo ""
 
                   COUNT=$((COUNT + 1))
-                  [ "$COUNT" -ge 4 ] && break
+                  [ "$COUNT" -ge "$LIMIT" ] && break
                 done
+                [ -z "$OLDER" ] || printf '%s\n' "$OLDER"
               } > cloudflared/CHANGELOG.md
             fi
           fi
