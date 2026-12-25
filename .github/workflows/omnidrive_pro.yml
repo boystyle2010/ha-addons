@@ -195,7 +195,7 @@ jobs:
           elif [ "$ODP_CHANGED" = "true" ] || [ "$PKGS_CHANGED" = "true" ]; then
             NEW_VER="${MAJOR}.${MINOR}.$((PATCH + 1))"
             UPDATE_TYPE="🛡️ Patch (OmniDrive release / Alpine security patches)"
-          elif [ "$EVENT" != "schedule" ] && [ "$STATE" = "changed" ]; then
+          elif [ "$STATE" = "changed" ] || { [ "$STATE" = "held" ] && [ "$EVENT" != "schedule" ]; }; then
             NEW_VER="${MAJOR}.${MINOR}.$((PATCH + 1))"
             UPDATE_TYPE="🔧 Patch (code pushed to main)"
           fi
@@ -214,7 +214,7 @@ jobs:
           if [ "$MANUAL_CHANGELOG" = "false" ] && { [ "$NEW_VER" != "$CURRENT_VER" ] || [ "$NEEDS_LAYOUT_REBUILD" = "true" ]; }; then
             NL=$'\n'
             NOTES=""
-            if [ "$EVENT" != "schedule" ]; then
+            if [ "$STATE" = "changed" ] || [ "$EVENT" != "schedule" ]; then
               # Every commit to the add-on since the last release, oldest first
               LAST_TAG=$(git describe --tags --match 'omnidrive-v*' --abbrev=0 2>/dev/null || true)
               while IFS= read -r MSG; do

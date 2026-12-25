@@ -433,7 +433,7 @@ jobs:
           # hand: raise PATCH. A version without a tag (set by hand, or its release failed) is released as it is.
           STATE=$(bash .github/scripts/release_state.sh cloudflared cloudflared)
           echo "Compared with the last release: ${STATE}"
-          if [ "${{ github.event_name }}" != "schedule" ] && [ "$STATE" = "changed" ]; then
+          if [ "$STATE" = "changed" ] || { [ "$STATE" = "held" ] && [ "${{ github.event_name }}" != "schedule" ]; }; then
             MANUAL_CODE_UPDATE="true"
           fi
 
@@ -668,7 +668,7 @@ jobs:
           if [ "$UPDATE_NEEDED" = "true" ]; then
             export COMMIT_MSG="chore(cloudflared): release v${FINAL_VERSION} (Cloudflared ${NEW_CF} / Alpine ${NEW_ALPINE})"
           else
-            export COMMIT_MSG="chore(cloudflared): sync multi-arch config, AppArmor profile & badges"
+            export COMMIT_MSG="chore(cloudflared): sync multi-arch config, AppArmor profile & badges [skip ci]"
           fi
           bash .github/scripts/publish_release.sh
           ACTION_TAKEN="✅ Up to date"

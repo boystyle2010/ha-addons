@@ -391,7 +391,7 @@ jobs:
           # hand: raise PATCH. A version without a tag (set by hand, or its release failed) is released as it is.
           STATE=$(bash .github/scripts/release_state.sh tailscale tailscale)
           echo "Compared with the last release: ${STATE}"
-          if [ "${{ github.event_name }}" != "schedule" ] && [ "$STATE" = "changed" ]; then
+          if [ "$STATE" = "changed" ] || { [ "$STATE" = "held" ] && [ "${{ github.event_name }}" != "schedule" ]; }; then
             MANUAL_CODE_UPDATE=1
           fi
 
@@ -615,6 +615,6 @@ jobs:
           if [ "$UPDATE_NEEDED" = "true" ]; then
             export COMMIT_MSG="chore(tailscale): release v${TARGET_VER}"
           else
-            export COMMIT_MSG="chore(tailscale): rebuild clean deduplicated changelog with professional layout"
+            export COMMIT_MSG="chore(tailscale): rebuild clean deduplicated changelog with professional layout [skip ci]"
           fi
           bash .github/scripts/publish_release.sh

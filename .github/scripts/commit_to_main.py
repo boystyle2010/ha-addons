@@ -13,7 +13,7 @@ Files in .github/workflows/ need a token with the Workflows permission (the defa
 import base64, json, os, subprocess, sys, time, urllib.error, urllib.request
 
 
-KEEPALIVE = ".github/.keepalive"     # only a date, written by every add-on workflow: no conflict
+KEEPALIVE = ".github/.keepalive"     # only a date, written by every add-on workflow: left out when main already has a newer one
 
 
 def git(*args):
@@ -42,7 +42,6 @@ def main():
     if not additions and not deletions:
         log("Nothing to commit.")
         return 0
-    changes = {k: v for k, v in (("additions", additions), ("deletions", deletions)) if v}
     base = git("rev-parse", "HEAD").strip()
     guard = [p for p in paths if p != KEEPALIVE]
     query = "mutation($input: CreateCommitOnBranchInput!) { createCommitOnBranch(input: $input) { commit { oid url } } }"
@@ -50,11 +49,18 @@ def main():
         try:
             git("fetch", "-q", "--no-tags", "origin", "main")
             head = git("rev-parse", "FETCH_HEAD").strip()
-            moved = [p for p in git("diff", "--name-only", "--no-renames", "-z", base, head, "--", *guard).split("\0") if p]
+            moved = [p for p in git("diff", "--name-only", "--no-renames", "-z", base, head, "--", *guard).split("\0") if p] if guard else []
             if moved:
                 log("::error::Not committed: changed on main during this run: %s. That push starts its own run; if it did not "
                     "([skip ci]), use 'Run workflow', not 'Re-run jobs' (it would use the old commit again)." % ", ".join(moved))
                 return 3
+            if git("diff", "--name-only", base, head, "--", KEEPALIVE):
+                additions = [a for a in additions if a["path"] != KEEPALIVE]
+                deletions = [d for d in deletions if d["path"] != KEEPALIVE]
+            if not additions and not deletions:
+                log("Nothing to commit.")
+                return 0
+            changes = {k: v for k, v in (("additions", additions), ("deletions", deletions)) if v}
             # The API refuses when main moves after this check; the next attempt checks again
             body = {"query": query, "variables": {"input": {
                 "branch": {"repositoryNameWithOwner": repo, "branchName": "main"},

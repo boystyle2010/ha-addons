@@ -113,6 +113,11 @@ def state_tests(base):
     r.write({"a/config.yaml": 'version: "1.1.0"\n'}); r.commit("by hand"); r.write({"a/run.sh": "3\n"}); r.commit("more")
     check("state: version raised by hand in an earlier commit", r.state() == "new", r.state())
     r = Repo(base)
+    r.write({"a/run.sh": "2\n"}); r.commit("docs [skip ci]"); r.write({"b/x": "2\n"}); r.commit("other")
+    check("state: only [skip ci] commits", r.state() == "held", r.state())
+    r.write({"a/run.sh": "3\n"}); r.commit("fix"); r.write({"a/run.sh": "4\n"}); r.commit("docs [skip ci]")
+    check("state: a fix between [skip ci] commits", r.state() == "changed", r.state())
+    r = Repo(base)
     r.write({"a/config.yaml": 'version: "1.0.1"\n'})
     check("state: looks at the commit, not at the edited working tree", r.state() == "same", r.state())
 
@@ -159,7 +164,16 @@ def commit_tests(base):
     r = Repo(base)
     r.write({"a/run.sh": "mine\n", ".github/.keepalive": "now\n"}); r.someone_pushes(".github/.keepalive")
     p = r.run("python3", "commit_to_main.py", "msg", "a/", ".github/.keepalive")
-    check("commit: the keep-alive date is no conflict", p.returncode == 0 and p.stdout, (p.returncode, p.stderr))
+    check("commit: the keep-alive date changed on main: committed without it", p.returncode == 0 and p.stdout
+          and [r.git("show", "main:" + f, cwd=r.d + "/origin") for f in ("a/run.sh", ".github/.keepalive")] == ["mine", "theirs"], (p.returncode, p.stderr))
+    r = Repo(base)
+    r.write({".github/.keepalive": "now\n"}); r.someone_pushes(".github/.keepalive")
+    p = r.run("python3", "commit_to_main.py", "msg", "a/", ".github/.keepalive")
+    check("commit: only the keep-alive date, already on main: nothing to do", p.returncode == 0 and not p.stdout, (p.returncode, p.stderr))
+    r = Repo(base)
+    r.write({".github/.keepalive": "now\n"}); r.someone_pushes("a/run.sh")
+    p = r.run("python3", "commit_to_main.py", "msg", ".github/.keepalive")
+    check("commit: only the keep-alive date: committed", p.returncode == 0 and p.stdout, (p.returncode, p.stderr))
 
 
 def publish_tests(base):
