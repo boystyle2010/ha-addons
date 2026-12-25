@@ -1,7 +1,7 @@
 # Home Assistant Add-on: OmniDrive Pro
 
-![Version](https://img.shields.io/badge/version-1.0.9-blue.svg)
-![OmniDrive](https://img.shields.io/badge/omnidrive-1.1.35-00ADD8.svg)
+![Version](https://img.shields.io/badge/version-1.0.10-blue.svg)
+![OmniDrive](https://img.shields.io/badge/omnidrive-1.1.36-00ADD8.svg)
 ![Alpine Base](https://img.shields.io/badge/alpine%20base-3.24-0D597F.svg)
 ![Protocols](https://img.shields.io/badge/protocols-WebDAV%20%7C%20SMB%20%7C%20SFTP%20%7C%20FTP-8b5cf6.svg)
 ![AppArmor](https://img.shields.io/badge/apparmor-enabled-success.svg)

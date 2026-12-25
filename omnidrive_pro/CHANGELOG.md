@@ -1,5 +1,27 @@
 # Changelog
 
+## 1.0.10
+_Released: 2026-12-25_
+
+### 📦 Component & Version Matrix
+- **Add-on Release:** Bumped from `v1.0.9` ➡️ **`v1.0.10`**
+- **Supported Architectures:** `aarch64` (ARM64) & `amd64` (x86_64) *(Pre-built GHCR Package)*
+- **Alpine Base Image:** `Alpine 3.24` *(Home Assistant official base)*
+- **OmniDrive (Go web server, API & web UI):** [`v1.1.36`](https://github.com/boystyle2010/omnidrive-pro-docker/releases/tag/v1.1.36) *(`ghcr.io/boystyle2010/omnidrive-pro-docker:1.1.36`)*
+- **Protocol Stack:** `Samba 4.23.15-r0` • `OpenSSH 10.3_p1-r2` • `vsftpd 3.0.5-r3`
+
+### 🔐 Package Integrity (GHCR Multi-Arch)
+- **ARM64 (`aarch64`):** `ghcr.io/boystyle2010/omnidrive_pro-aarch64:1.0.10` (`sha256:eaf3e5ad59318820681d04ebfa1c561bf5a577430f1f1b642ccbe431ce40b536`)
+- **AMD64 (`x86_64`):** `ghcr.io/boystyle2010/omnidrive_pro-amd64:1.0.10` (`sha256:8cbc4ad365e7b54cc98b3b48fbbd0c275b80773be095629c107cbbcd7bdb3ab3`)
+
+### 🚀 What's Changed
+- **Update:** OmniDrive Pro: a share named OmniDrive no longer opens files outside it to other users; reserved, repeated or empty shares are skipped with a warning; faster stop
+- **Update:** OmniDrive Pro: ten FTP data ports; Cloudflared and Tailscale: no build without a matching checksum
+- **Update:** OmniDrive Pro docs: number of parallel FTP transfers as measured
+- **OmniDrive:** web server, API and web UI updated to [`v1.1.36`](https://github.com/boystyle2010/omnidrive-pro-docker/releases/tag/v1.1.36).
+
+---
+
 ## 1.0.9
 _Released: 2026-12-25_
 
