@@ -2,8 +2,8 @@
 # release_state.sh <add-on folder> <tag prefix>: what the checked out commit (not the working tree) needs.
 #   new      the version in config.yaml has no tag yet: set by hand, or its release did not finish
 #   changed  files of the add-on changed since that version was released: it needs a new version
-#   held     the same, but every commit that did it says [skip ci]: the scheduled runs leave it for the next push or
-#            "Run workflow"
+#   held     the same, but every commit that did it says [skip ci]: a scheduled run does not release it by
+#            itself; it goes out with the next push, "Run workflow" or upstream update, whichever comes first
 #   same     nothing to release
 # Compared with the tag, not with HEAD~1 or the pushed range, so a push of several commits cannot be missed. A push whose
 # run failed or was cancelled before its version was committed stays "changed": the next scheduled run releases it.
