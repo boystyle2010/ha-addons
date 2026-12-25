@@ -11,7 +11,7 @@ fi
 LOGIN_SERVER=$(bashio::config 'login_server' 'https://controlplane.tailscale.com')
 ACCEPT_DNS=$(bashio::config 'accept_dns' 'false')
 ACCEPT_ROUTES=$(bashio::config 'accept_routes' 'false')
-EXIT_NODE_ADV=$(bashio::config 'advertise_exit_node' 'true')
+EXIT_NODE_ADV=$(bashio::config 'advertise_exit_node' 'false')
 CONNECTOR=$(bashio::config 'advertise_connector' 'false')
 ALWAYS_DERP=$(bashio::config 'always_use_derp' 'false')
 ENABLE_SSH=$(bashio::config 'enable_ssh' 'false')
