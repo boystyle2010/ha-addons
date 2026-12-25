@@ -3,7 +3,7 @@
 #   1. commit the new version to main: from here on Home Assistant offers it, and the images it asks for exist
 #   2. point :latest at them
 #   3. git tag + GitHub release on exactly that commit
-# When main got another commit during the build, step 1 refuses and nothing after it runs.
+# When this add-on was changed on main during the build, step 1 refuses and nothing after it runs. Other changes on main are kept.
 #
 # Environment: ADDON (folder), IMAGE (without -<arch>), TAG_PREFIX, TITLE, VERSION, COMMIT_MSG, SHOULD_RELEASE, GH_TOKEN
 set -euo pipefail

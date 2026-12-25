@@ -6,11 +6,14 @@
 Everything that changed below the given paths is committed: edited, new and deleted files. The id of the new commit is
 printed on stdout (nothing when there was no change), messages go to stderr.
 
-The commit is only accepted on top of the commit that was checked out. When main got any other commit in the meantime
-(someone pushed, another add-on was released), nothing is committed or overwritten and the exit code is 3.
+main may have moved since the checkout. When only other files changed (another add-on was released), the commit goes on
+top. When something below the given paths changed, nothing is committed or overwritten and the exit code is 3.
 Files in .github/workflows/ need a token with the Workflows permission (the default GITHUB_TOKEN has none).
 """
 import base64, json, os, subprocess, sys, time, urllib.error, urllib.request
+
+
+KEEPALIVE = ".github/.keepalive"     # only a date, written by every add-on workflow: no conflict
 
 
 def git(*args):
@@ -41,17 +44,21 @@ def main():
         return 0
     changes = {k: v for k, v in (("additions", additions), ("deletions", deletions)) if v}
     base = git("rev-parse", "HEAD").strip()
+    guard = [p for p in paths if p != KEEPALIVE]
     query = "mutation($input: CreateCommitOnBranchInput!) { createCommitOnBranch(input: $input) { commit { oid url } } }"
     for attempt in range(1, 4):
         try:
             git("fetch", "-q", "--no-tags", "origin", "main")
-            if git("rev-parse", "FETCH_HEAD").strip() != base:
-                log("::error::Not committed: main got another commit during this run. Start this workflow again with "
-                    "'Run workflow' ('Re-run jobs' would use the old commit again).")
+            head = git("rev-parse", "FETCH_HEAD").strip()
+            moved = [p for p in git("diff", "--name-only", "--no-renames", "-z", base, head, "--", *guard).split("\0") if p]
+            if moved:
+                log("::error::Not committed: changed on main during this run: %s. That push starts its own run; if it did not "
+                    "([skip ci]), use 'Run workflow', not 'Re-run jobs' (it would use the old commit again)." % ", ".join(moved))
                 return 3
+            # The API refuses when main moves after this check; the next attempt checks again
             body = {"query": query, "variables": {"input": {
                 "branch": {"repositoryNameWithOwner": repo, "branchName": "main"},
-                "message": {"headline": msg}, "expectedHeadOid": base, "fileChanges": changes}}}
+                "message": {"headline": msg}, "expectedHeadOid": head, "fileChanges": changes}}}
             req = urllib.request.Request(url, data=json.dumps(body).encode(), method="POST", headers={
                 "Authorization": "Bearer " + token, "Content-Type": "application/json",
                 "Accept": "application/vnd.github+json", "User-Agent": "ha-addons-maintenance-bot"})

@@ -141,8 +141,25 @@ def commit_tests(base):
         else:
             r.gh_race = "a/run.sh"
         p = r.run("python3", "commit_to_main.py", "msg", "a/")
-        check("commit: a push %s the commit is not overwritten" % when, p.returncode == 3 and not p.stdout
+        check("commit: a push to the add-on %s the commit is not overwritten" % when, p.returncode == 3 and not p.stdout
               and r.git("show", "main:a/run.sh", cwd=r.d + "/origin") == "theirs", (p.returncode, p.stderr))
+        r = Repo(base)
+        r.write({"a/run.sh": "mine\n"})
+        if when == "before":
+            r.someone_pushes("b/x")
+        else:
+            r.gh_race = "b/x"
+        p = r.run("python3", "commit_to_main.py", "msg", "a/")
+        check("commit: a push to another add-on %s the commit: both are kept" % when, p.returncode == 0 and p.stdout
+              and [r.git("show", "main:" + f, cwd=r.d + "/origin") for f in ("a/run.sh", "b/x")] == ["mine", "theirs"], (p.returncode, p.stderr))
+    r = Repo(base)
+    r.write({"a/run.sh": "mine\n"}); r.someone_pushes("a/added")
+    p = r.run("python3", "commit_to_main.py", "msg", "a/")
+    check("commit: a file added to the add-on meanwhile stops it too", p.returncode == 3, (p.returncode, p.stderr))
+    r = Repo(base)
+    r.write({"a/run.sh": "mine\n", ".github/.keepalive": "now\n"}); r.someone_pushes(".github/.keepalive")
+    p = r.run("python3", "commit_to_main.py", "msg", "a/", ".github/.keepalive")
+    check("commit: the keep-alive date is no conflict", p.returncode == 0 and p.stdout, (p.returncode, p.stderr))
 
 
 def publish_tests(base):
@@ -161,7 +178,13 @@ def publish_tests(base):
     r = Repo(base)
     r.write(release); r.someone_pushes("b/x")
     p = r.publish()
-    check("release: main moved: no commit, no :latest, no tag", p.returncode == 3 and not open(r.log).read() and "a-v1.0.1" not in r.git("tag", cwd=r.d + "/origin"), p.stderr)
+    check("release: another add-on was released meanwhile: released on top of it", p.returncode == 0 and r.state() == "same"
+          and r.git("show", "a-v1.0.1:b/x", cwd=r.d + "/origin") == "theirs", p.stderr)
+
+    r = Repo(base)
+    r.write(release); r.someone_pushes("a/run.sh")
+    p = r.publish()
+    check("release: the add-on changed meanwhile: no commit, no :latest, no tag", p.returncode == 3 and not open(r.log).read() and "a-v1.0.1" not in r.git("tag", cwd=r.d + "/origin"), p.stderr)
 
     r = Repo(base)
     r.write(release); open(r.log + ".nodocker", "w").close()
