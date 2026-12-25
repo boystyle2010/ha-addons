@@ -122,6 +122,18 @@ def state_tests(base):
     check("state: looks at the commit, not at the edited working tree", r.state() == "same", r.state())
 
 
+def newest_tests(base):
+    r = Repo(base)
+    r.write({"b/x": "2\n"}); r.someone_pushes("b/x")
+    check("start: only another add-on is newer on main: goes on", r.run("bash", "check_newest.sh", "a").returncode == 0)
+    # A scheduled run that waited while 1.0.1 was released
+    r = Repo(base)
+    old = r.git("rev-parse", "HEAD")
+    r.write({"a/config.yaml": 'version: "1.0.1"\n'}); r.commit("release"); r.git("tag", "a-v1.0.1"); r.git("checkout", "-q", old)
+    p = r.run("bash", "check_newest.sh", "a")
+    check("start: a queued run with an old commit stops before it builds", p.returncode == 1 and "::error::" in p.stdout, p)
+
+
 def commit_tests(base):
     r = Repo(base)
     os.remove(r.d + "/w/a/old")
@@ -261,7 +273,7 @@ def action_tests():
 if __name__ == "__main__":
     base = tempfile.mkdtemp(prefix="rel-")
     try:
-        state_tests(base); commit_tests(base); publish_tests(base); action_tests()
+        state_tests(base); newest_tests(base); commit_tests(base); publish_tests(base); action_tests()
     finally:
         shutil.rmtree(base, ignore_errors=True)
     print("RELEASE TEST " + ("FAILED: %d check(s)" % len(FAILS) if FAILS else "PASSED"))

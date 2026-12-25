@@ -38,6 +38,10 @@ jobs:
           token: ${{ secrets.GITHUB_TOKEN }}
           fetch-depth: 0
 
+      - name: "🧭 Is this the newest state of the add-on on main?"
+        # A run that waited in the queue starts from an old commit: it would build a version again that is already out
+        run: bash .github/scripts/check_newest.sh tailscale
+
       # ------------------------------------------------------------------
       # 1. Khởi tạo script trích xuất Changelog chuyên nghiệp (Khử trùng lặp + Lọc hệ điều hành)
       # ------------------------------------------------------------------
