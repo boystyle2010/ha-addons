@@ -10,7 +10,7 @@ configuration:
     description: Enables encrypted SSH File Transfer Protocol for pro clients such as FileZilla, Cyberduck, Transmit, WinSCP, Termius, and FE File Explorer (restricted to accounts with role "admin").
   ftp_enabled:
     name: Enable FTP Server (Port 2121)
-    description: Enables standard high-speed FTP file transfers (with Passive ports 21000–21002) for legacy apps, network scanners, and cameras (restricted to accounts with role "admin").
+    description: Enables standard high-speed FTP file transfers (with Passive ports 21000–21009) for legacy apps, network scanners, and cameras (restricted to accounts with role "admin").
   ssl:
     name: Enable SSL (HTTPS)
     description: Encrypt WebDAV and Web UI connections using SSL certificates from the /ssl directory (Keep disabled if routing through Cloudflare Tunnel or a Reverse Proxy).
@@ -79,3 +79,10 @@ network:
   21000/tcp: FTP Passive Data Port 1
   21001/tcp: FTP Passive Data Port 2
   21002/tcp: FTP Passive Data Port 3
+  21003/tcp: FTP Passive Data Port 4
+  21004/tcp: FTP Passive Data Port 5
+  21005/tcp: FTP Passive Data Port 6
+  21006/tcp: FTP Passive Data Port 7
+  21007/tcp: FTP Passive Data Port 8
+  21008/tcp: FTP Passive Data Port 9
+  21009/tcp: FTP Passive Data Port 10

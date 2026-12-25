@@ -6,6 +6,7 @@ samba + smbclient installed; REQUIRE_SMBD=1 makes a missing smbd an error).
   sudo python3 .github/scripts/omnidrive_config_test.py [other run.sh]
 """
 import glob, json, os, re, shutil, signal, subprocess, sys, tempfile, time
+import yaml
 
 ROOT = os.path.abspath(os.path.join(os.path.dirname(__file__), "..", ".."))
 RUN = sys.argv[1] if len(sys.argv) > 1 else os.path.join(ROOT, "omnidrive_pro", "run.sh")
@@ -16,7 +17,7 @@ BASHIO = r'''
 set -o errexit -o errtrace -o nounset -o pipefail
 bashio::log.info() { echo "INFO $*"; }; bashio::log.warning() { echo "WARN $*"; }
 bashio::exit.nok() { echo "FATAL $*"; exit 1; }
-bashio::app.version() { echo 0.0.0; }; bashio::app.port() { echo "${1%/*}"; }
+bashio::app.version() { echo 0.0.0; }; bashio::app.port() { [ -z "${T_CLOSED:-}" ] || ! [[ "$1" =~ ^(${T_CLOSED})/tcp$ ]] || return 0; echo "${1%/*}"; }
 bashio::var.true() { [ "$1" = true ]; }
 bashio::config() { jq -r ".$1" "$BOX/data/options.json"; }
 '''
@@ -84,11 +85,11 @@ class Box:
         if x:
             os.chmod(p, 0o755)
 
-    def start(self, shares, admins="admin", everyone="admin alice"):
+    def start(self, shares, admins="admin", everyone="admin alice", closed=""):
         """Runs run.sh until the web server starts or it gives up; returns (web server started, output)."""
         self.write("data/options.json", json.dumps(dict(OPTIONS, shares=shares)))
         log = os.path.join(self.d, "out")
-        env = dict(os.environ, BOX=self.d, T_ADMINS=admins, T_ALL=everyone, SUPERVISOR_TOKEN="x", PATH=self.d + "/bin:" + os.environ["PATH"])
+        env = dict(os.environ, BOX=self.d, T_ADMINS=admins, T_ALL=everyone, T_CLOSED=closed, SUPERVISOR_TOKEN="x", PATH=self.d + "/bin:" + os.environ["PATH"])
         with open(log, "w") as f:
             p = subprocess.Popen(["bash", self.d + "/run.sh"], stdin=subprocess.DEVNULL, stdout=f, stderr=f, env=env, start_new_session=True)
         for _ in range(300):
@@ -138,6 +139,16 @@ def main(base):
     ftp = read(b.d + "/etc/vsftpd/vsftpd.conf")
     check("FTP: admins only", "userlist_deny=NO\n" in ftp and "anonymous_enable=NO\n" in ftp and read(b.d + "/etc/vsftpd/allowed_users") == "admin\n", ftp)
     check("no warning about shares", "NOT SERVED" not in out, out)
+    pasv = lambda: tuple(re.findall(r"^pasv_m\w+_port=(\d+)$", read(b.d + "/etc/vsftpd/vsftpd.conf"), flags=re.M))
+    check("FTP: ten data ports", pasv() == ("21000", "21009") and "data ports" not in out, (pasv(), out))
+    ports = yaml.safe_load(open(os.path.join(ROOT, "omnidrive_pro", "config.yaml"), encoding="utf-8"))
+    names = [yaml.safe_load(open(f, encoding="utf-8"))["network"] for f in glob.glob(ROOT + "/omnidrive_pro/translations/*.yaml")]
+    check("FTP: the same ports in config.yaml and the translations", [ports["ports"].get("%d/tcp" % p) for p in range(21000, 21011)] == list(range(21000, 21010)) + [None]
+          and all(set(n) == set(ports["ports"]) for n in names + [ports["ports_description"]]), names)
+    for name, closed, last in (("old network settings, 21003-21009 closed", "2100[3-9]", "21002"), ("a gap in the middle", "21005", "21004"), ("nothing known about the ports", "2100.", "21002")):
+        up, out = b.start(good, closed=closed)
+        check("FTP: %s: 21000-%s and a warning" % (name, last), up and pasv() == ("21000", last) and "WARN FTP:" in out, (pasv(), out))
+    b.start(good)
     if shutil.which("testparm"):
         r = subprocess.run(["testparm", "-s", "--suppress-prompt", b.d + "/etc/samba/smb.conf"], capture_output=True, text=True)
         check("testparm accepts smb.conf", r.returncode == 0, r.stderr)

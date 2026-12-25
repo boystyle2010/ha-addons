@@ -385,12 +385,15 @@ jobs:
             "https://api.github.com/repos/cloudflare/cloudflared/releases?per_page=6" || echo "")
 
           VERIFIED_CF="$CURRENT_CF"
+          CF_SHAS=""
           if [ -n "$RELEASES_JSON" ]; then
             for TAG_CAND in $(echo "$RELEASES_JSON" | jq -r '.[] | select(.draft == false and .prerelease == false) | .tag_name'); do
               VER_CAND="${TAG_CAND#v}"
               [[ "$VER_CAND" =~ ^[0-9]+\.[0-9]+\.[0-9]+$ ]] || continue
               if http_ok "https://github.com/cloudflare/cloudflared/releases/download/${VER_CAND}/cloudflared-linux-arm64" && \
                  http_ok "https://github.com/cloudflare/cloudflared/releases/download/${VER_CAND}/cloudflared-linux-amd64"; then
+                # Without a checksum for both architectures the version is not taken
+                CF_SHAS=$(echo "$RELEASES_JSON" | jq -c --arg t "$TAG_CAND" 'map(select(.tag_name == $t))[0]' | python3 .github/scripts/cloudflared_sha.py) || { CF_SHAS=""; continue; }
                 VERIFIED_CF="$VER_CAND"
                 break
               fi
@@ -466,6 +469,7 @@ jobs:
             echo "alpine_updated=$ALPINE_UPDATED"
             echo "force_migrate=$FORCE_MIGRATE"
             echo "verified_cf=$VERIFIED_CF"
+            echo "cf_shas=$CF_SHAS"
             echo "verified_alpine=$VERIFIED_ALPINE"
             echo "current_cf=$CURRENT_CF"
             echo "current_alpine=$CURRENT_ALPINE"
@@ -491,11 +495,16 @@ jobs:
           CURRENT_ADDON_VERSION: ${{ steps.check.outputs.current_addon_version }}
           FINAL_VERSION: ${{ steps.check.outputs.final_version }}
           STATE: ${{ steps.check.outputs.state }}
+          CF_SHAS: ${{ steps.check.outputs.cf_shas }}
         run: |
           set -e
 
           if [ "$UPDATE_NEEDED" = "true" ]; then
             sed -i "s|^ARG CLOUDFLARED_VERSION=.*|ARG CLOUDFLARED_VERSION=${NEW_CF}|" cloudflared/Dockerfile
+            if [ "$NEW_CF" != "$CUR_CF" ]; then
+              read -r SHA_ARM64 SHA_AMD64 <<< "$CF_SHAS"
+              sed -i "s|^ARG CLOUDFLARED_SHA256_ARM64=.*|ARG CLOUDFLARED_SHA256_ARM64=${SHA_ARM64}|; s|^ARG CLOUDFLARED_SHA256_AMD64=.*|ARG CLOUDFLARED_SHA256_AMD64=${SHA_AMD64}|" cloudflared/Dockerfile
+            fi
             sed -i -E "s|^(FROM ghcr.io/home-assistant/base:)[0-9.]+|\1${NEW_ALPINE}|" cloudflared/Dockerfile
             sed -i "s|^version:.*|version: \"${FINAL_VERSION}\"|" cloudflared/config.yaml
 

@@ -25,6 +25,13 @@ ports:
   21000/tcp: 21000
   21001/tcp: 21001
   21002/tcp: 21002
+  21003/tcp: 21003
+  21004/tcp: 21004
+  21005/tcp: 21005
+  21006/tcp: 21006
+  21007/tcp: 21007
+  21008/tcp: 21008
+  21009/tcp: 21009
 ports_description:
   8090/tcp: "Web UI, WebDAV Server & Public Share Links (Cloudflare Tunnel)"
   445/tcp: "SMB / Samba Server (Native iOS Files, macOS Finder, Windows Explorer)"
@@ -33,6 +40,13 @@ ports_description:
   21000/tcp: "FTP Passive Data Port 1"
   21001/tcp: "FTP Passive Data Port 2"
   21002/tcp: "FTP Passive Data Port 3"
+  21003/tcp: "FTP Passive Data Port 4"
+  21004/tcp: "FTP Passive Data Port 5"
+  21005/tcp: "FTP Passive Data Port 6"
+  21006/tcp: "FTP Passive Data Port 7"
+  21007/tcp: "FTP Passive Data Port 8"
+  21008/tcp: "FTP Passive Data Port 9"
+  21009/tcp: "FTP Passive Data Port 10"
 map:
   - homeassistant_config:rw
   - all_addon_configs:rw

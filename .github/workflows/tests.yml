@@ -46,5 +46,8 @@ jobs:
           /usr/bin/python3 .github/scripts/tailscale_defaults_test.py
           /usr/bin/python3 .github/scripts/tailscale_test.py
 
+      - name: "🔏 Checksums of the downloaded programs"
+        run: /usr/bin/python3 .github/scripts/checksum_test.py
+
       - name: "🚚 Release scripts"
         run: /usr/bin/python3 .github/scripts/release_test.py

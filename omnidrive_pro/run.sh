@@ -417,6 +417,21 @@ if bashio::var.true "$FTP_ENABLED"; then
     mkdir -p /var/run/vsftpd/empty /etc/vsftpd
     printf '%s\n' ${ADMIN_USERS} > /etc/vsftpd/allowed_users
     chmod 600 /etc/vsftpd/allowed_users
+    # Data ports: each transfer needs one. Only the ones Home Assistant really opened, or a client gets a dead port
+    # (network settings saved before 21003-21009 existed do not contain them)
+    PASV_MAX=20999
+    while [ "$PASV_MAX" -lt 21009 ]; do
+        PASV_NEXT=$((PASV_MAX + 1))
+        PASV_HOST=$(bashio::app.port "${PASV_NEXT}/tcp" 2>/dev/null || bashio::addon.port "${PASV_NEXT}/tcp" 2>/dev/null || true)
+        [ "$PASV_HOST" = "$PASV_NEXT" ] || break
+        PASV_MAX=$PASV_NEXT
+    done
+    if [ "$PASV_MAX" -lt 21000 ]; then
+        PASV_MAX=21002
+        bashio::log.warning "FTP: port 21000 is not open on the same number in the add-on's Network section (or could not be read): using 21000-21002, transfers may hang."
+    elif [ "$PASV_MAX" -lt 21009 ]; then
+        bashio::log.warning "FTP: only the data ports 21000-${PASV_MAX} are open, which limits the number of transfers at the same time. Open the others up to 21009 in the add-on's Network section."
+    fi
     # Wrong passwords: vsftpd cannot lock an account; it answers each one after 5 s, closes after 3, and one address
     # has at most 12 connections (else guesses run in parallel without limit)
     cat <<EOF > /etc/vsftpd/vsftpd.conf
@@ -434,7 +449,7 @@ userlist_deny=NO
 userlist_file=/etc/vsftpd/allowed_users
 pasv_enable=YES
 pasv_min_port=21000
-pasv_max_port=21002
+pasv_max_port=${PASV_MAX}
 seccomp_sandbox=NO
 delay_failed_login=5
 max_login_fails=3

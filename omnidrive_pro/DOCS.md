@@ -82,7 +82,7 @@ The second action bar in the Web UI provides five dedicated system administratio
 | `unified_root` | `true` | Mounts all shares under a single root path `/` so you can browse and move files across all directories from a single connection. |
 | `smb_enabled` | `true` | Enables the SMB / Samba v3 server on port `445`. |
 | `sftp_enabled` | `true` | Enables the OpenSSH SFTP server on port `2222`. |
-| `ftp_enabled` | `true` | Enables the FTP server on port `2121` (with passive ports `21000–21002`). |
+| `ftp_enabled` | `true` | Enables the FTP server on port `2121` (with passive ports `21000–21009`). |
 | `ssl` | `false` | Enables native HTTPS on port `8090` using certificates in `/ssl`. |
 | `certfile` | `fullchain.pem` | SSL certificate filename in `/ssl`. |
 | `keyfile` | `privkey.pem` | SSL private key filename in `/ssl`. |
@@ -135,7 +135,9 @@ All enabled protocols share the exact same `users` credentials and directory str
 - **Clients:** FileZilla, Cyberduck, Transmit, WinSCP, Termius, FE File Explorer.
 - **Connection URL:** `sftp://<USERNAME>@<HOME_ASSISTANT_IP>:2222/`
 
-### C. FTP Server (Port `2121`, Passive Ports `21000–21002`)
+### C. FTP Server (Port `2121`, Passive Ports `21000–21009`)
+- Every running transfer or folder listing needs one passive port. There are ten; vsftpd picks them at random, so with about eight in use it may already refuse one more: try again.
+- If you changed the ports in the add-on's **Network** section before, Home Assistant may leave `21003–21009` closed. The add-on then uses only the open ones, counted from `21000` (see its log). Set each port to the same number to open it.
 - **Connection URL:** `ftp://<USERNAME>@<HOME_ASSISTANT_IP>:2121/`
 
 ### D. WebDAV & Cloudflare Zero Trust Tunnel (Port `8090`)

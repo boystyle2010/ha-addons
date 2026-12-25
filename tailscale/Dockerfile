@@ -7,7 +7,7 @@ ARG TARGETARCH
 ARG BUILD_ARCH
 ARG TAILSCALE_VERSION
 
-# Tải Tailscale và kiểm tra SHA-256 chính thức (file .sha256 cạnh mỗi gói): sai hash -> dừng build
+# Tải Tailscale và kiểm tra SHA-256 chính thức (file .sha256 cạnh mỗi gói): sai hash hoặc không lấy được hash -> dừng build
 RUN apk upgrade --no-cache && apk add --no-cache \
     ca-certificates \
     iptables \
@@ -29,12 +29,9 @@ RUN apk upgrade --no-cache && apk add --no-cache \
     && echo "Downloading Tailscale v${TS_VER} for architecture: ${TS_ARCH}" \
     && TGZ="tailscale_${TS_VER}_${TS_ARCH}.tgz" \
     && curl -fsSL --retry 5 --retry-delay 3 -o "/tmp/${TGZ}" "https://pkgs.tailscale.com/stable/${TGZ}" \
-    && EXPECTED="$( (curl -fsSL --retry 3 "https://pkgs.tailscale.com/stable/${TGZ}.sha256" || true) | awk 'NR == 1 {print $1}')" \
-    && if [ "${#EXPECTED}" -eq 64 ]; then \
-           echo "${EXPECTED}  /tmp/${TGZ}" | sha256sum -c - ; \
-       else \
-           echo "WARNING: official SHA-256 for ${TGZ} unavailable, checksum NOT verified" ; \
-       fi \
+    && EXPECTED="$(curl -fsSL --retry 5 --retry-delay 3 "https://pkgs.tailscale.com/stable/${TGZ}.sha256" | awk 'NR == 1 {print $1}')" \
+    && if [ "${#EXPECTED}" -ne 64 ]; then echo "ERROR: no official SHA-256 for ${TGZ}, build stopped"; exit 1; fi \
+    && echo "${EXPECTED}  /tmp/${TGZ}" | sha256sum -c - \
     && tar -xzf "/tmp/${TGZ}" -C /tmp \
     && mv "/tmp/tailscale_${TS_VER}_${TS_ARCH}/tailscale" /usr/bin/tailscale \
     && mv "/tmp/tailscale_${TS_VER}_${TS_ARCH}/tailscaled" /usr/bin/tailscaled \

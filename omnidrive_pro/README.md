@@ -19,7 +19,7 @@ All-in-one Multi-Protocol Storage Hub (**WebDAV, SMB/Samba, SFTP, FTP**), file m
 
 > 1. **Change the default password.** The default password is public (`changeme_strong_password`). Set your own in the **Configuration** tab: the add-on will not start until you do.
 > 2. **Root Access and Web Terminal are powerful.** By default `root_access` is `false` and `enable_terminal` is `true`. The Web Terminal runs commands inside the container. Do not expose Home Assistant directly to the internet; use a VPN or Cloudflare Zero Trust.
-> 3. **Check ports.** The add-on uses `8090`, `445`, `2222`, `2121` and `21000-21002`. If Samba (`445`) is already used, change the port mapping.
+> 3. **Check ports.** The add-on uses `8090`, `445`, `2222`, `2121` and `21000-21009`. If Samba (`445`) is already used, change the port mapping.
 > 4. **How passwords work.** Change your password in the Web UI (**Security → Change Password**): it applies at once to every protocol. In the **Configuration** tab the password box is **empty = keep the current password** (the add-on empties it for you). Type a password there only to create a user or to **reset** a password, then restart the add-on. Details in `DOCS.md`.
 
 ## Features
@@ -27,7 +27,7 @@ All-in-one Multi-Protocol Storage Hub (**WebDAV, SMB/Samba, SFTP, FTP**), file m
 - **4 protocols, one set of accounts:**
   - **WebDAV** (port `8090`, Ingress `8099`): full WebDAV class 1 & 2 with locks, for Finder, Explorer, iOS Files, rclone and Cloudflare Tunnel.
   - **SMB / Samba** (port `445`): network drive for iOS Files, Finder (`smb://`), Explorer (`\\ip\`), Infuse / VLC.
-  - **SFTP** (port `2222`) and **FTP / FTPS** (port `2121`, passive `21000–21002`) for admin accounts.
+  - **SFTP** (port `2222`) and **FTP / FTPS** (port `2121`, passive `21000–21009`) for admin accounts.
 - **Sidebar access (Ingress):** opens in Home Assistant without a second sign-in. On port `8090` a login page (30-day session) and Basic auth for WebDAV apps.
 - **All Home Assistant folders:** `config`, `addon_configs`, `addons`, `backup`, `media`, `share`, `ssl`, under one root. **Shared folders** (Tools → Connect): turn each on or off, read-only or admin-only, from the Web UI.
 - **Code editor:** syntax highlighting, Home Assistant YAML check (`!include`, `!secret`…), unsaved-changes guard, Git status of files.

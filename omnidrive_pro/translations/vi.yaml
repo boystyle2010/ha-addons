@@ -10,7 +10,7 @@ configuration:
     description: Bật truyền tải file mã hóa qua giao thức SSH (SFTP) chuyên dụng cho FileZilla, Cyberduck, WinSCP, Termius và FE File Explorer (chỉ áp dụng cho tài khoản có role "admin").
   ftp_enabled:
     name: Kích hoạt giao thức FTP (Cổng 2121)
-    description: Bật máy chủ FTP tiêu chuẩn tốc độ cao trong mạng LAN (kèm dải cổng Passive 21000–21002) cho các thiết bị mạng, camera hoặc ứng dụng quản lý file cổ điển (chỉ áp dụng cho tài khoản có role "admin").
+    description: Bật máy chủ FTP tiêu chuẩn tốc độ cao trong mạng LAN (kèm dải cổng Passive 21000–21009) cho các thiết bị mạng, camera hoặc ứng dụng quản lý file cổ điển (chỉ áp dụng cho tài khoản có role "admin").
   ssl:
     name: Kích hoạt SSL (HTTPS)
     description: Bật mã hóa trực tiếp bằng chứng chỉ trong thư mục /ssl (Đặt là Tắt nếu bạn dùng qua Cloudflare Tunnel hoặc Reverse Proxy).
@@ -79,3 +79,10 @@ network:
   21000/tcp: Cổng dữ liệu FTP Passive 1
   21001/tcp: Cổng dữ liệu FTP Passive 2
   21002/tcp: Cổng dữ liệu FTP Passive 3
+  21003/tcp: Cổng dữ liệu FTP Passive 4
+  21004/tcp: Cổng dữ liệu FTP Passive 5
+  21005/tcp: Cổng dữ liệu FTP Passive 6
+  21006/tcp: Cổng dữ liệu FTP Passive 7
+  21007/tcp: Cổng dữ liệu FTP Passive 8
+  21008/tcp: Cổng dữ liệu FTP Passive 9
+  21009/tcp: Cổng dữ liệu FTP Passive 10
