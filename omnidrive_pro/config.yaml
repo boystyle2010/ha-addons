@@ -8,6 +8,8 @@ arch:
   - aarch64
   - amd64
 init: false
+# Time for smbd, sshd, vsftpd and the web server to end by themselves (the Supervisor kills after 10 s by default)
+timeout: 30
 apparmor: true
 hassio_api: true
 ingress: true

@@ -1,0 +1,41 @@
+name: Tests
+
+# Runs on every branch except main and on pull requests; on main the OmniDrive Pro release runs it first (workflow_call)
+# and does not build or publish anything when it fails.
+on:
+  push:
+    branches-ignore:
+      - main
+  pull_request:
+  workflow_call:
+
+permissions:
+  contents: read
+
+jobs:
+  tests:
+    name: "🧪 Scripts & generated configuration"
+    runs-on: ubuntu-latest
+    timeout-minutes: 10
+    steps:
+      - name: "📥 Checkout"
+        uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
+        with:
+          persist-credentials: false
+
+      - name: "🔧 Samba & shellcheck"
+        run: |
+          sudo apt-get update -qq
+          sudo apt-get install -y -qq samba samba-common-bin smbclient shellcheck jq >/dev/null
+          sudo systemctl stop smbd nmbd 2>/dev/null || true
+
+      - name: "🔍 shellcheck (run.sh of every add-on)"
+        # SC2034: options that are read but not used
+        run: shellcheck -s bash -S warning -e SC2034 */run.sh
+
+      - name: "🛑 OmniDrive Pro: stopping the add-on"
+        run: bash .github/scripts/shutdown_test.sh
+
+      - name: "🗂️ OmniDrive Pro: smb.conf, sshd_config, vsftpd.conf, real smbd"
+        # root: it starts a real smbd
+        run: sudo env REQUIRE_SMBD=1 PATH="$PATH:/usr/sbin" python3 .github/scripts/omnidrive_config_test.py

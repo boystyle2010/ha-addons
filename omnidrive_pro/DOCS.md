@@ -101,8 +101,8 @@ The second action bar in the Web UI provides five dedicated system administratio
 | `frame_ancestors` | `'self'` (optional) | Sites allowed to show the page on port `8090` in a frame (Webpage card / panel), separated by spaces, e.g. `'self' http://homeassistant.local:8123`. Ingress needs nothing. |
 | `trusted_proxies` | `172.30.33.0/24,127.0.0.1` | Reverse proxies / Cloudflare Tunnel allowed to tell the add-on the real client IP (audit log, rate limits, login lockout). `none` disables it. |
 | `share_zip_max_mb` | `2048` | Largest folder (MB) that can be downloaded as a zip through a share link. |
-| `users` | `[...]` | List of `{ username, password }` accounts shared by all protocols. Password box: empty = keep, typed = create/reset (see section 4). |
-| `shares` | `[...]` | List of mapped Home Assistant directories (`config`, `addon_configs`, `addons`, `backup`, `media`, `share`, `ssl`). Per share: `read_only`, `allowed_users`, and optional `enabled: false` (hidden everywhere) / `admin_only: true` (admins only). Admins can change these from the Web UI too: **Tools → Connect → Shared folders** (saved to this configuration, no restart). |
+| `users` | `[...]` | List of `{ username, password }` accounts shared by all protocols. Password box: empty = keep, typed = create/reset (see section 4). At least one account needs `role: admin`: without a usable one the add-on does not start (the log says why). |
+| `shares` | `[...]` | List of mapped Home Assistant directories (`config`, `addon_configs`, `addons`, `backup`, `media`, `share`, `ssl`). Per share: `read_only`, `allowed_users`, and optional `enabled: false` (hidden everywhere) / `admin_only: true` (admins only). Admins can change these from the Web UI too: **Tools → Connect → Shared folders** (saved to this configuration, no restart). Not served, with a warning in the log: the names `OmniDrive`, `global`, `homes` and `printers`, a second share with the same name (upper / lower case does not count) and a share without a path. |
 
 ---
 

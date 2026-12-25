@@ -22,7 +22,14 @@ concurrency:
   cancel-in-progress: false
 
 jobs:
+  # Nothing is built, pushed or committed when a test fails
+  tests:
+    uses: ./.github/workflows/tests.yml
+    permissions:
+      contents: read
+
   update_and_verify:
+    needs: tests
     name: "🚀 OmniDrive Pro CI/CD Pipeline"
     runs-on: ubuntu-latest
     timeout-minutes: 30
