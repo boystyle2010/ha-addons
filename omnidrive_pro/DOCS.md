@@ -136,7 +136,7 @@ All enabled protocols share the exact same `users` credentials and directory str
 - **Connection URL:** `sftp://<USERNAME>@<HOME_ASSISTANT_IP>:2222/`
 
 ### C. FTP Server (Port `2121`, Passive Ports `21000–21009`)
-- Every running transfer or folder listing needs one passive port. There are ten; vsftpd picks them at random, so with about eight in use it may already refuse one more: try again.
+- Every running transfer or folder listing needs one passive port. There are ten; vsftpd picks them at random, so with about seven in use it may already refuse one more: try again.
 - If you changed the ports in the add-on's **Network** section before, Home Assistant may leave `21003–21009` closed. The add-on then uses only the open ones, counted from `21000` (see its log). Set each port to the same number to open it.
 - **Connection URL:** `ftp://<USERNAME>@<HOME_ASSISTANT_IP>:2121/`
 
