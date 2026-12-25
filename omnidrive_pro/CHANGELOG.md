@@ -1,5 +1,24 @@
 # Changelog
 
+## 1.0.8
+_Released: 2026-12-25_
+
+### 📦 Component & Version Matrix
+- **Add-on Release:** Bumped from `v1.0.7` ➡️ **`v1.0.8`**
+- **Supported Architectures:** `aarch64` (ARM64) & `amd64` (x86_64) *(Pre-built GHCR Package)*
+- **Alpine Base Image:** `Alpine 3.24` *(Home Assistant official base)*
+- **OmniDrive (Go web server, API & web UI):** [`v1.1.34`](https://github.com/boystyle2010/omnidrive-pro-docker/releases/tag/v1.1.34) *(`ghcr.io/boystyle2010/omnidrive-pro-docker:1.1.34`)*
+- **Protocol Stack:** `Samba 4.23.15-r0` • `OpenSSH 10.3_p1-r2` • `vsftpd 3.0.5-r3`
+
+### 🔐 Package Integrity (GHCR Multi-Arch)
+- **ARM64 (`aarch64`):** `ghcr.io/boystyle2010/omnidrive_pro-aarch64:1.0.8` (`sha256:b1e6814fe36c7d245a669d7e77dff95094ee4bf07ac2862faf4d9238956797bd`)
+- **AMD64 (`x86_64`):** `ghcr.io/boystyle2010/omnidrive_pro-amd64:1.0.8` (`sha256:6610d11e9dd9c18ccb627b89cd3c67da687732fbd2e1d1d4bf4c909f210c32ed`)
+
+### 🚀 What's Changed
+- **Update:** OmniDrive Pro: users can no longer leave a shared folder over SMB through links; wrong passwords limited on SMB, SFTP and FTP
+
+---
+
 ## 1.0.7
 _Released: 2026-12-22_
 
