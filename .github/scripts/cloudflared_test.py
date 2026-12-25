@@ -103,6 +103,12 @@ def main(base):
     os.makedirs(b.d + "/" + CONF + ".tmp")      # makes the write fail
     b.start(external_hostname="new.example.com")
     check("routes cannot be written: tunnel not started with the old ones", not b.up and "Could not write" in b.out, b.out)
+    flags = ["--tag a=1", "--region us", "--token bad", "--label *"]
+    b = Box(base)
+    b.start(tunnel_token="tok", custom_flags=flags)
+    check("custom_flags: each once, in order, no --token", re.search(r"49999 --tag a=1 --region us --label \* run", b.out), b.out)
+    b.start(tunnel_token="tok", custom_flags=["--region=us"])
+    check("custom_flags with one item", "49999 --region=us run" in b.out, b.out)
     b = Box(base)
     b.put(CREDF, "not json")
     b.start(**HOST)

@@ -51,20 +51,22 @@ fi
 # custom_flags: one list item per flag (a value may follow after a space or "="). Read item by item so that
 # characters such as * or ? are never expanded by the shell.
 if bashio::config.has_value 'custom_flags'; then
-    while IFS= read -r item; do
+    # bashio prints one item per line, the last one without a line end ('custom_flags|.[]' printed them several times)
+    while IFS= read -r item || [ -n "${item}" ]; do
         [ -z "${item}" ] && continue
         read -r -a parts <<< "${item}"
         for part in "${parts[@]}"; do
             case "${part}" in
                 --token|--token=*)
                     bashio::log.warning "Ignoring '--token' in custom_flags: use the tunnel_token option instead."
+                    [ "${part}" != "--token" ] || break    # the rest of this item is the token
                     ;;
                 *)
                     ARGS+=("${part}")
                     ;;
             esac
         done
-    done < <(bashio::config 'custom_flags|.[]')
+    done < <(bashio::config 'custom_flags')
 fi
 
 # Chứng chỉ đăng nhập Cloudflare (toàn quyền DNS/tunnel của tài khoản) và credentials được giữ trong /data,
