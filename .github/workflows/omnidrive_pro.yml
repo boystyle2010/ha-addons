@@ -166,8 +166,10 @@ jobs:
 
           CURRENT_VER=$(grep -oP '^version:\s*"?\K[0-9]+\.[0-9]+\.[0-9]+' "$CONFIG_FILE" | head -n1 | tr -d '[:space:]')
           IFS='.' read -r MAJOR MINOR PATCH <<< "$CURRENT_VER"
-          PREV_VER=$(git show HEAD~1:omnidrive_pro/config.yaml 2>/dev/null | grep -oP '^version:\s*"?\K[0-9]+\.[0-9]+\.[0-9]+' | head -n1 | tr -d '[:space:]' || echo "")
-          CHANGED_FILES=$(git diff --name-only HEAD~1 HEAD 2>/dev/null | grep '^omnidrive_pro/' || true)
+          # new: this version has no tag yet (set by hand, or its release failed); changed: files of the add-on changed since
+          # it was released, whatever the number of commits
+          STATE=$(bash .github/scripts/release_state.sh omnidrive_pro omnidrive)
+          echo "Compared with the last release: ${STATE}"
 
           ALPINE_CHANGED="false"; [ "$LATEST_ALPINE" != "$CURRENT_ALPINE" ] && ALPINE_CHANGED="true"
           ODP_CHANGED="false"; [ "$LATEST_ODP" != "$CURRENT_ODP" ] && ODP_CHANGED="true"
@@ -185,15 +187,15 @@ jobs:
           # A push that sets the version itself keeps it (the first release after a rewrite stays 1.0.0).
           NEW_VER="$CURRENT_VER"
           UPDATE_TYPE="⏸️ Up to date"
-          if [ "$EVENT" = "push" ] && [ -n "$PREV_VER" ] && [ "$PREV_VER" != "$CURRENT_VER" ]; then
-            UPDATE_TYPE="✍️ Version set by hand (${PREV_VER} → ${CURRENT_VER})"
+          if [ "$EVENT" = "push" ] && [ "$STATE" = "new" ]; then
+            UPDATE_TYPE="✍️ Version set by hand (${CURRENT_VER})"
           elif [ "$ALPINE_CHANGED" = "true" ]; then
             NEW_VER="${MAJOR}.$((MINOR + 1)).0"
             UPDATE_TYPE="🚀 Minor (Alpine ${CURRENT_ALPINE} → ${LATEST_ALPINE})"
           elif [ "$ODP_CHANGED" = "true" ] || [ "$PKGS_CHANGED" = "true" ]; then
             NEW_VER="${MAJOR}.${MINOR}.$((PATCH + 1))"
             UPDATE_TYPE="🛡️ Patch (OmniDrive release / Alpine security patches)"
-          elif [ "$EVENT" = "push" ] && [ -n "$CHANGED_FILES" ] && gh release view "omnidrive-v${CURRENT_VER}" >/dev/null 2>&1; then
+          elif [ "$EVENT" != "schedule" ] && [ "$STATE" = "changed" ]; then
             NEW_VER="${MAJOR}.${MINOR}.$((PATCH + 1))"
             UPDATE_TYPE="🔧 Patch (code pushed to main)"
           fi
@@ -202,7 +204,7 @@ jobs:
           # the release commit of the run before, so every second release got no entry.)
           MANUAL_CHANGELOG=$(grep -qxF "## ${NEW_VER}" "$CHANGELOG_FILE" 2>/dev/null && echo "true" || echo "false")
           RELEASED_NOW="false"
-          if [ "$NEW_VER" != "$CURRENT_VER" ] || { [ "$EVENT" = "push" ] && [ "$PREV_VER" != "$CURRENT_VER" ]; }; then RELEASED_NOW="true"; fi
+          if [ "$NEW_VER" != "$CURRENT_VER" ] || [ "$STATE" = "new" ]; then RELEASED_NOW="true"; fi
 
           NEEDS_LAYOUT_REBUILD="false"
           if [ ! -f "$CHANGELOG_FILE" ] || ! grep -q "### 📦 Component & Version Matrix" "$CHANGELOG_FILE" 2>/dev/null; then
@@ -212,12 +214,14 @@ jobs:
           if [ "$MANUAL_CHANGELOG" = "false" ] && { [ "$NEW_VER" != "$CURRENT_VER" ] || [ "$NEEDS_LAYOUT_REBUILD" = "true" ]; }; then
             NL=$'\n'
             NOTES=""
-            if [ "$EVENT" = "push" ]; then
-              MSG=$(git log -1 --pretty=%s | tr -d '"`')
-              git rev-parse -q --verify HEAD^2 >/dev/null 2>&1 && MSG=$(git log -1 --pretty=%s HEAD^2 | tr -d '"`')
-              if [ -n "$MSG" ] && [[ ! "$MSG" =~ ^(Add\ files\ via\ upload|Update\ |Create\ |Delete\ |Rename\ |Merge\ ) ]]; then
-                NOTES="- **Update:** ${MSG}"
-              fi
+            if [ "$EVENT" != "schedule" ]; then
+              # Every commit to the add-on since the last release, oldest first
+              LAST_TAG=$(git describe --tags --match 'omnidrive-v*' --abbrev=0 2>/dev/null || true)
+              while IFS= read -r MSG; do
+                MSG="${MSG% \[skip ci\]}"
+                if [ -z "$MSG" ] || [[ "$MSG" =~ ^(Add\ files\ via\ upload|Update\ |Create\ |Delete\ |Rename\ |Merge\ |chore\(omnidrive_pro\):) ]]; then continue; fi
+                NOTES="${NOTES:+${NOTES}${NL}}- **Update:** ${MSG}"
+              done < <(git log --no-merges --reverse --pretty=%s "${LAST_TAG:-HEAD~1}..HEAD" -- omnidrive_pro/ | tr -d '"`')
             fi
             [ "$ODP_CHANGED" = "true" ] && NOTES="${NOTES:+${NOTES}${NL}}- **OmniDrive:** web server, API and web UI updated to [\`v${LATEST_ODP}\`](https://github.com/${ODP_REPO}/releases/tag/v${LATEST_ODP})."
             [ "$ALPINE_CHANGED" = "true" ] && NOTES="${NOTES:+${NOTES}${NL}}- **Base:** Home Assistant base image moved from Alpine \`${CURRENT_ALPINE}\` to \`${LATEST_ALPINE}\`."
@@ -268,19 +272,14 @@ jobs:
             README_STATUS="✅ v${NEW_VER} / OmniDrive ${LATEST_ODP} / Alpine ${LATEST_ALPINE}"
           fi
 
-          NEED_COMMIT="false"
-          [ -n "$(git status --porcelain omnidrive_pro/)" ] && NEED_COMMIT="true"
           SHOULD_RELEASE="false"
-          if [ "$NEED_COMMIT" = "true" ] || [ "$RELEASED_NOW" = "true" ] || [ "$EVENT" = "workflow_dispatch" ]; then
-            SHOULD_RELEASE="true"
-          elif ! gh release view "omnidrive-v${NEW_VER}" >/dev/null 2>&1; then
+          if [ "$RELEASED_NOW" = "true" ] || [ "$EVENT" = "workflow_dispatch" ]; then
             SHOULD_RELEASE="true"
           fi
 
           {
             echo "old_ver=${CURRENT_VER}"
             echo "new_ver=${NEW_VER}"
-            echo "need_commit=${NEED_COMMIT}"
             echo "should_release=${SHOULD_RELEASE}"
             echo "update_type=${UPDATE_TYPE}"
             echo "readme_status=${README_STATUS}"
@@ -322,7 +321,6 @@ jobs:
             io.hass.arch=aarch64
           tags: |
             ghcr.io/${{ steps.gen_icons.outputs.owner_lc }}/omnidrive_pro-aarch64:${{ steps.calc_version.outputs.new_ver }}
-            ghcr.io/${{ steps.gen_icons.outputs.owner_lc }}/omnidrive_pro-aarch64:latest
 
       - name: "🐳 5e. Build & Push amd64 Package"
         id: build_amd64
@@ -341,7 +339,6 @@ jobs:
             io.hass.arch=amd64
           tags: |
             ghcr.io/${{ steps.gen_icons.outputs.owner_lc }}/omnidrive_pro-amd64:${{ steps.calc_version.outputs.new_ver }}
-            ghcr.io/${{ steps.gen_icons.outputs.owner_lc }}/omnidrive_pro-amd64:latest
 
       # -----------------------------------------------------------------------
       # 6. Commit (Verified GPG via GraphQL API) + Tạo/Cập nhật GitHub Release 
@@ -351,7 +348,11 @@ jobs:
         env:
           GH_TOKEN: ${{ secrets.GITHUB_TOKEN }}
           NEW_VER: ${{ steps.calc_version.outputs.new_ver }}
-          NEED_COMMIT: ${{ steps.calc_version.outputs.need_commit }}
+          ADDON: omnidrive_pro
+          IMAGE: ghcr.io/${{ steps.gen_icons.outputs.owner_lc }}/omnidrive_pro
+          TAG_PREFIX: omnidrive
+          TITLE: OmniDrive Pro
+          VERSION: ${{ steps.calc_version.outputs.new_ver }}
           SHOULD_RELEASE: ${{ steps.calc_version.outputs.should_release }}
           ARM64_DIGEST: ${{ steps.build_arm64.outputs.digest }}
           AMD64_DIGEST: ${{ steps.build_amd64.outputs.digest }}
@@ -365,142 +366,12 @@ jobs:
             sed -i "s|\(omnidrive_pro-amd64:${NEW_VER}\`\).*|\1 (\`${AMD64_DIGEST}\`)|" omnidrive_pro/CHANGELOG.md
           fi
 
-          # Keep-alive (đặt tại .github/.keepalive để GITHUB_TOKEN được phép ghi)
-          LAST_COMMIT_TS=$(git log -1 --format=%ct || date +%s)
-          NOW_TS=$(date +%s)
-          DAYS_IDLE=$(( (NOW_TS - LAST_COMMIT_TS) / 86400 ))
-          if [ "$DAYS_IDLE" -ge 45 ]; then
-            mkdir -p .github
-            echo "Last automated keep-alive check: $(date -u '+%Y-%m-%d %H:%M:%S UTC')" > .github/.keepalive
-          fi
-
-          git add omnidrive_pro/ .github/.keepalive 2>/dev/null || git add omnidrive_pro/
-
-          if ! git diff --cached --quiet; then
-            if [ "$NEED_COMMIT" = "true" ]; then
-              export COMMIT_MSG="chore(omnidrive_pro): release v${NEW_VER} [skip ci]"
-            else
-              export COMMIT_MSG="chore(omnidrive_pro): sync config, README & changelog [skip ci]"
-            fi
-
-            python3 - <<'PY'
-          import base64, json, os, subprocess, sys, time, urllib.request, urllib.error
-
-          token = os.environ["GH_TOKEN"]
-          repo = os.environ["GITHUB_REPOSITORY"]
-          msg = os.environ["COMMIT_MSG"]
-
-          raw = subprocess.check_output(["git", "diff", "--cached", "--no-renames", "--name-status", "-z"])
-          parts = [p for p in raw.split(b"\x00") if p]
-          additions, deletions = [], []
-          for i in range(0, len(parts), 2):
-              st = parts[i].decode("utf-8")
-              path = parts[i + 1].decode("utf-8")
-              if st == "D":
-                  deletions.append({"path": path})
-              else:
-                  with open(path, "rb") as f:
-                      b64 = base64.b64encode(f.read()).decode("ascii")
-                  additions.append({"path": path, "contents": b64})
-
-          if not additions and not deletions:
-              sys.exit(0)
-
-          file_changes = {}
-          if additions: file_changes["additions"] = additions
-          if deletions: file_changes["deletions"] = deletions
-
-          query = """
-          mutation($input: CreateCommitOnBranchInput!) {
-            createCommitOnBranch(input: $input) {
-              commit { oid url }
-            }
-          }
-          """
-          headers = {
-              "Authorization": f"Bearer {token}",
-              "Content-Type": "application/json",
-              "Accept": "application/vnd.github+json",
-              "User-Agent": "github-actions-verified-commit"
-          }
-
-          for attempt in range(1, 4):
-              ref_req = urllib.request.Request(f"https://api.github.com/repos/{repo}/git/ref/heads/main", headers=headers)
-              with urllib.request.urlopen(ref_req, timeout=20) as r:
-                  head_oid = json.loads(r.read().decode("utf-8"))["object"]["sha"]
-
-              payload = {
-                  "query": query,
-                  "variables": {
-                      "input": {
-                          "branch": {"repositoryNameWithOwner": repo, "branchName": "main"},
-                          "message": {"headline": msg},
-                          "fileChanges": file_changes,
-                          "expectedHeadOid": head_oid
-                      }
-                  }
-              }
-              gql_req = urllib.request.Request(
-                  "https://api.github.com/graphql",
-                  data=json.dumps(payload).encode("utf-8"),
-                  headers=headers,
-                  method="POST"
-              )
-              try:
-                  with urllib.request.urlopen(gql_req, timeout=30) as r:
-                      resp = json.loads(r.read().decode("utf-8"))
-                  if "errors" not in resp:
-                      c = resp["data"]["createCommitOnBranch"]["commit"]
-                      print(f"✅ Verified commit created: {c['oid']} ({c['url']})")
-                      sys.exit(0)
-                  print(f"⚠️ Attempt {attempt} GraphQL error: {resp['errors']}", file=sys.stderr)
-              except urllib.error.HTTPError as e:
-                  print(f"⚠️ Attempt {attempt} HTTP {e.code}: {e.read().decode('utf-8', 'ignore')}", file=sys.stderr)
-              time.sleep(attempt * 5)
-          sys.exit(1)
-          PY
-
-            git reset --hard HEAD
-            git fetch origin main
-            git checkout -B main origin/main
-            echo "pushed=true" >> "$GITHUB_OUTPUT"
-          else
-            echo "pushed=false" >> "$GITHUB_OUTPUT"
-          fi
-
           if [ "$SHOULD_RELEASE" = "true" ]; then
-            TAG="omnidrive-v${NEW_VER}"
-
-            python3 - <<'PY' > /tmp/release_notes.md
-          import re
-          with open("omnidrive_pro/CHANGELOG.md", "r", encoding="utf-8") as f:
-              text = f.read()
-          text = re.sub(r'^#\s+Changelog\s*', '', text, flags=re.I).strip()
-          if "\n---\n" in text:
-              first_section = text.split("\n---\n")[0].strip()
-          else:
-              parts = re.split(r'\n(?=##\s)', text)
-              first_section = parts[0].strip()
-          print(first_section)
-          PY
-
-            git tag -f "${TAG}"
-            git push origin "${TAG}" --force
-
-            if gh release view "${TAG}" >/dev/null 2>&1; then
-              echo "🔄 Updating existing GitHub Release ${TAG}..."
-              gh release edit "${TAG}" \
-                --title "OmniDrive Pro v${NEW_VER}" \
-                --notes-file /tmp/release_notes.md \
-                --latest
-            else
-              echo "🎉 Creating new GitHub Release ${TAG}..."
-              gh release create "${TAG}" \
-                --title "OmniDrive Pro v${NEW_VER}" \
-                --notes-file /tmp/release_notes.md \
-                --latest
-            fi
+            export COMMIT_MSG="chore(omnidrive_pro): release v${NEW_VER} [skip ci]"
+          else
+            export COMMIT_MSG="chore(omnidrive_pro): sync config, README & changelog [skip ci]"
           fi
+          bash .github/scripts/publish_release.sh
           echo "::endgroup::"
 
       - name: "📊 7. Generate Visual Execution Dashboard (Job Summary)"

@@ -29,9 +29,9 @@ jobs:
           sudo apt-get install -y -qq samba samba-common-bin smbclient shellcheck jq python3-yaml >/dev/null
           sudo systemctl stop smbd nmbd 2>/dev/null || true
 
-      - name: "🔍 shellcheck (run.sh of every add-on)"
+      - name: "🔍 shellcheck (run.sh of every add-on, scripts)"
         # SC2034: options that are read but not used
-        run: shellcheck -s bash -S warning -e SC2034 */run.sh
+        run: shellcheck -s bash -S warning -e SC2034 */run.sh .github/scripts/*.sh
 
       - name: "🛑 OmniDrive Pro: stopping the add-on"
         run: bash .github/scripts/shutdown_test.sh
@@ -45,3 +45,6 @@ jobs:
           /usr/bin/python3 .github/scripts/cloudflared_test.py
           /usr/bin/python3 .github/scripts/tailscale_defaults_test.py
           /usr/bin/python3 .github/scripts/tailscale_test.py
+
+      - name: "🚚 Release scripts"
+        run: /usr/bin/python3 .github/scripts/release_test.py

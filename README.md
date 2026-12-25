@@ -64,10 +64,10 @@ Everything below runs on a schedule and commits straight to `main`:
 
 | What | When | How it stays safe |
 | :--- | :--- | :--- |
-| Home Assistant base image, Alpine, Cloudflared, Tailscale | every 6 h / daily | Each workflow builds both architectures before releasing |
+| Home Assistant base image, Alpine, Cloudflared, Tailscale | every 6 h / daily | Each workflow runs the tests and builds both architectures before releasing |
 | **OmniDrive** release of the Docker edition (Go web server, API, web UI) | daily | Only a stable release whose image is on GHCR for `amd64` + `arm64`; pinned in `omnidrive_pro/Dockerfile` (`ODP_IMAGE`), patch release |
 | **Alpine security patches** for OmniDrive (Samba, OpenSSH, vsftpd, OpenSSL…) | daily | A fingerprint of the package versions changes → image rebuilt with `apk upgrade`, patch release |
-| **GitHub Actions** used by the workflows (pinned by commit SHA) | weekly (Monday) | Only updated when the new release runs on Node.js 24+ and still has every input/output the workflows use |
+| **GitHub Actions** used by the workflows (pinned by commit SHA) | weekly (Monday) | Only updated when the new release is at least 7 days old, runs on Node.js 24+ and still has every input/output the workflows use |
 
 **One-time setup for GitHub Actions updates.** GitHub does not allow the built-in token to edit files in `.github/workflows/`, so this one job needs a token of its own:
 
