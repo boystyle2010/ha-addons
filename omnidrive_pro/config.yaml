@@ -114,6 +114,8 @@ schema:
   ftp_tls: list(optional|required|off)
   trusted_proxies: str
   share_zip_max_mb: int(1,)
+  smb_lockout: int(0,999)?
+  frame_ancestors: str?
   users:
     - username: str
       password: password?

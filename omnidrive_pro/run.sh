@@ -19,6 +19,9 @@ WPRO_DATA=/data/wpro
 mkdir -p "$WPRO_DATA"
 touch "$WPRO_DATA/audit.jsonl"
 [ ! -f "$WPRO_DATA/shares.json" ] && echo "{}" > "$WPRO_DATA/shares.json"
+# SFTP / FTP accounts may pass through this folder but not list it or read the log, the share links' tokens or accounts
+chmod 711 "$WPRO_DATA"
+chmod 640 "$WPRO_DATA/audit.jsonl" && chmod 600 "$WPRO_DATA/shares.json"
 
 # Theo dõi PID các dịch vụ nền để dừng êm khi Supervisor tắt Add-on
 SMBD_PID=""
@@ -28,6 +31,9 @@ API_PID=""
 WEB_PID=""
 
 cleanup() {
+    # smbd passes the signal on to its whole process group, this script too: without this, cleanup would start again
+    # inside itself and its 'wait' never end (the container was then killed after the stop timeout)
+    trap '' TERM INT
     bashio::log.info "Shutting down OmniDrive Pro services gracefully..."
     [ -n "${WEB_PID}" ]    && kill -TERM "${WEB_PID}" 2>/dev/null || true
     [ -n "${API_PID}" ]    && kill -TERM "${API_PID}" 2>/dev/null || true
@@ -49,7 +55,7 @@ supervise() {
         child=""
         out="/tmp/omnidrive-svc-$(printf '%s' "$name" | tr -c 'A-Za-z0-9' '_').log"
         last_err=""
-        trap '[ -n "$child" ] && kill -TERM "$child" 2>/dev/null; wait 2>/dev/null; exit 0' TERM INT
+        trap 'trap "" TERM INT; [ -n "$child" ] && kill -TERM "$child" 2>/dev/null; wait 2>/dev/null; exit 0' TERM INT
         delay=2
         while true; do
             started=$(date +%s)
@@ -213,6 +219,10 @@ fi
 # 4. SMB / Samba (port 445): smb.conf is written by /usr/local/bin/wpro_smbconf.sh, here at start and again by the
 # API when a folder is turned on / off or made read-only in Settings -> Shared folders (with --reload). Same file as
 # the Docker image's entrypoint.sh (vfs_fruit for the iPhone Files app / Finder), with root as the file owner.
+# Links: every share runs as root, so a link inside a share pointing outside it would take its users to folders they may
+# not open, even /data (accounts, passwords). "wide links" is therefore off, like in the web server; only [OmniDrive]
+# (admins) has it on: its entries are links to the shares. Clients may not make links either (SMB3 unix extensions are
+# on by default since Samba 4.23).
 if bashio::var.true "$SMB_ENABLED"; then
     mkdir -p /var/lib/samba/private /var/log/samba /run/samba
     ROOT_WRITABLE="yes"
@@ -246,8 +256,9 @@ cat <<EOF > "$OUT"
    smb encrypt = desired
    min protocol = SMB2
    unix extensions = no
-   wide links = yes
+   smb3 unix extensions = no
    follow symlinks = yes
+   wide links = no
    force user = root
    force group = root
    create mask = 0664
@@ -265,6 +276,7 @@ ${SMB_APPLE}
    writable = ${ROOT_WRITABLE}
    guest ok = no
    valid users = ${ADMIN_USERS}
+   wide links = yes
 EOF
 
 SHARES_COUNT=$(jq '.shares | length' "$CONFIG_PATH")
@@ -314,6 +326,20 @@ SMBCONF
     } > /usr/local/bin/wpro_smbconf.sh
     chmod 700 /usr/local/bin/wpro_smbconf.sh
     /usr/local/bin/wpro_smbconf.sh
+
+    # Wrong passwords: Samba has no limit of its own and SMB uses the same password as the web sign-in. After smb_lockout
+    # wrong ones in 5 minutes the account is refused over SMB (only there) for 5 minutes. Samba counts per account, not
+    # per device: 0 turns it off if a device with an old saved password keeps locking someone out.
+    SMB_LOCKOUT=$(bashio::config 'smb_lockout' 2>/dev/null || true)
+    [[ "$SMB_LOCKOUT" =~ ^[0-9]{1,3}$ ]] || SMB_LOCKOUT=20
+    SMB_LOCKOUT=$((10#$SMB_LOCKOUT))
+    if ! { pdbedit -P "reset count minutes" -C 5 && pdbedit -P "lockout duration" -C 5 \
+            && pdbedit -P "bad lockout attempt" -C "$SMB_LOCKOUT"; } >/dev/null 2>&1; then
+        bashio::log.warning "Could not set the SMB wrong-password limit."
+    elif [ "$SMB_LOCKOUT" = 0 ]; then
+        bashio::log.warning "smb_lockout=0: no limit on wrong passwords over SMB."
+    fi
+
     supervise "Samba (smbd)" 1 smbd --foreground --no-process-group
     SMBD_PID=$SUPERVISE_PID
 fi
@@ -321,18 +347,26 @@ fi
 # 5. Start SFTP / OpenSSH Server (Port 2222) - Chỉ cho phép tài khoản admin (AllowUsers)
 if bashio::var.true "$SFTP_ENABLED"; then
     ssh-keygen -A >/dev/null 2>&1
+    mkdir -p /run/sshd
+    # Not locked into the root folder (it holds links, which lead nowhere inside a chroot): admins only, as their own (not
+    # root) account; no shell, no forwarding.
+    # Wrong passwords: 4 a connection, each such connection adds 60 s; from 180 s on the address is refused until they
+    # have passed (the built-in values, 6 tries / 5 s / 15 s, allow about 70 guesses a minute)
     cat <<EOF > /etc/ssh/sshd_config
 Port 2222
 Protocol 2
 PermitRootLogin no
 AllowUsers ${ADMIN_USERS}
 PasswordAuthentication yes
+MaxAuthTries 4
+PerSourcePenalties authfail:60s min:180s max:600s
 PubkeyAuthentication yes
 ChallengeResponseAuthentication no
 UsePAM no
 Subsystem sftp internal-sftp
-AllowTcpForwarding no
-X11Forwarding no
+DisableForwarding yes
+PermitTTY no
+PermitUserRC no
 ForceCommand internal-sftp -d ${ROOT_DIR}
 EOF
     supervise "SFTP (sshd)" 1 /usr/sbin/sshd -D -e
@@ -342,9 +376,11 @@ fi
 
 # 6. Start FTP / vsftpd Server - Sửa lỗi symlink với chroot_local_user=NO & giới hạn chỉ tài khoản admin
 if bashio::var.true "$FTP_ENABLED"; then
-    mkdir -p /etc/vsftpd
+    mkdir -p /var/run/vsftpd/empty /etc/vsftpd
     printf '%s\n' ${ADMIN_USERS} > /etc/vsftpd/allowed_users
     chmod 600 /etc/vsftpd/allowed_users
+    # Wrong passwords: vsftpd cannot lock an account; it answers each one after 5 s, closes after 3, and one address
+    # has at most 12 connections (else guesses run in parallel without limit)
     cat <<EOF > /etc/vsftpd/vsftpd.conf
 listen=YES
 listen_ipv6=NO
@@ -362,6 +398,9 @@ pasv_enable=YES
 pasv_min_port=21000
 pasv_max_port=21002
 seccomp_sandbox=NO
+delay_failed_login=5
+max_login_fails=3
+max_per_ip=12
 EOF
     PASV_ADDR=$(bashio::config 'ftp_pasv_address' 2>/dev/null || true)
     [ "$PASV_ADDR" = "null" ] && PASV_ADDR=""
@@ -468,6 +507,12 @@ if [ "${TRUSTED_PROXIES,,}" != "none" ]; then
         WEB_ARGS+=(-trusted-proxies "$TP" -real-ip-header X-Forwarded-For)
         bashio::log.info "Real client IP enabled for port ${WEBDAV_PORT} (trusted proxies: ${TP})."
     fi
+fi
+# Sites allowed to show the Web UI (port 8090) in a frame; Ingress needs nothing. OmniDrive 1.1.35+ (older: no such limit)
+FRAME_ANCESTORS=$(bashio::config 'frame_ancestors' 2>/dev/null || true)
+[ "$FRAME_ANCESTORS" = "null" ] && FRAME_ANCESTORS=""
+if [ -n "$FRAME_ANCESTORS" ] && { /usr/local/bin/omnidrive -h 2>&1 || true; } | grep -q -- '-frame-ancestors'; then
+    WEB_ARGS+=(-frame-ancestors "$FRAME_ANCESTORS")
 fi
 if ! /usr/local/bin/omnidrive "${WEB_ARGS[@]}" -check; then
     bashio::exit.nok "Web server configuration error, see above."

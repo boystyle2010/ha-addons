@@ -161,7 +161,6 @@ jobs:
           IFS='.' read -r MAJOR MINOR PATCH <<< "$CURRENT_VER"
           PREV_VER=$(git show HEAD~1:omnidrive_pro/config.yaml 2>/dev/null | grep -oP '^version:\s*"?\K[0-9]+\.[0-9]+\.[0-9]+' | head -n1 | tr -d '[:space:]' || echo "")
           CHANGED_FILES=$(git diff --name-only HEAD~1 HEAD 2>/dev/null | grep '^omnidrive_pro/' || true)
-          MANUAL_CHANGELOG=$(echo "$CHANGED_FILES" | grep -q '^omnidrive_pro/CHANGELOG\.md$' && echo "true" || echo "false")
 
           ALPINE_CHANGED="false"; [ "$LATEST_ALPINE" != "$CURRENT_ALPINE" ] && ALPINE_CHANGED="true"
           ODP_CHANGED="false"; [ "$LATEST_ODP" != "$CURRENT_ODP" ] && ODP_CHANGED="true"
@@ -192,6 +191,9 @@ jobs:
             UPDATE_TYPE="🔧 Patch (code pushed to main)"
           fi
           [ "$NEW_VER" != "$CURRENT_VER" ] && sed -i "s|^version:.*|version: \"${NEW_VER}\"|" "$CONFIG_FILE"
+          # An entry for this version written by hand is kept. (Not "the last commit touched CHANGELOG.md": that is often
+          # the release commit of the run before, so every second release got no entry.)
+          MANUAL_CHANGELOG=$(grep -qxF "## ${NEW_VER}" "$CHANGELOG_FILE" 2>/dev/null && echo "true" || echo "false")
           RELEASED_NOW="false"
           if [ "$NEW_VER" != "$CURRENT_VER" ] || { [ "$EVENT" = "push" ] && [ "$PREV_VER" != "$CURRENT_VER" ]; }; then RELEASED_NOW="true"; fi
 
@@ -244,7 +246,7 @@ jobs:
               old = open(path, encoding="utf-8").read()
               body = re.sub(r'^#\s+Changelog\s*', '', old, flags=re.I).strip()
               sections = [p.strip() for p in body.split("\n---\n") if p.strip()]
-          out = "# Changelog\n\n" + "\n\n---\n\n".join([block] + sections[:4]) + "\n"
+          out = "# Changelog\n\n" + "\n\n---\n\n".join([block] + sections) + "\n"
           open(path, "w", encoding="utf-8").write(out)
           PY
           fi

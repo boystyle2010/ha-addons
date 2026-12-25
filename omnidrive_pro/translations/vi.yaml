@@ -59,6 +59,12 @@ configuration:
   share_zip_max_mb:
     name: Dung lượng thư mục tối đa khi chia sẻ dạng zip (MB)
     description: Thư mục lớn nhất được phép tải xuống dạng zip qua link chia sẻ.
+  smb_lockout:
+    name: Giới hạn sai mật khẩu SMB (tùy chọn)
+    description: Số lần sai mật khẩu trong 5 phút thì tài khoản bị từ chối qua SMB trong 5 phút (mặc định 20). Đặt 0 để tắt nếu một thiết bị còn lưu mật khẩu cũ làm bạn bị khóa.
+  frame_ancestors:
+    name: Cho phép nhúng trong Dashboard (tùy chọn)
+    description: "Các trang được phép hiển thị cổng 8090 trong thẻ / bảng Webpage, cách nhau bằng dấu cách, ví dụ 'self' http://homeassistant.local:8123 https://ha.example.com. Trang của add-on trong Home Assistant (Ingress) không cần đặt gì."
   users:
     name: Danh sách tài khoản & Phân quyền (Users)
     description: "Quản lý tài khoản và vai trò (role): 'admin' có toàn quyền (Web UI, WebDAV, SMB, SFTP, FTP, Terminal, Snapshot, Chmod); 'user' chỉ truy cập Web UI, WebDAV và SMB trong phạm vi thư mục được cấp phép tại mục Shares (bị chặn Terminal, SFTP, FTP và các thao tác quản trị). Nếu không ghi role, tài khoản đầu tiên là admin, các tài khoản sau là user. Ô MẬT KHẨU: để TRỐNG = giữ mật khẩu hiện tại (add-on tự xoá trắng sau khi áp dụng); nhập mới = tạo tài khoản hoặc ĐẶT LẠI mật khẩu trên mọi giao thức."

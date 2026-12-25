@@ -42,4 +42,7 @@ All-in-one Multi-Protocol Storage Hub (**WebDAV, SMB/Samba, SFTP, FTP**), file m
 - **Do not publish Home Assistant ports directly to the internet.** Prefer a VPN (Tailscale / WireGuard) or a Cloudflare Zero Trust Tunnel.
 - **Share links (`/s/<token>`) are public** to anyone with the URL until they expire or are revoked. Set a short expiry, a download limit and a password for sensitive files.
 - **Passwords are hashed on disk** (`/data/wpro/users.json`): PBKDF2-HMAC-SHA512 (600,000 iterations) for the Web UI and WebDAV, SHA-512 (`openssl passwd -6`) for SFTP/FTP. Applied password boxes in the configuration are emptied, so a plain-text password does not linger there.
+- **Wrong passwords** are limited on every protocol: web / WebDAV, SMB (`smb_lockout`), SFTP and FTP.
+- **Links inside a shared folder** that point outside it do not open over SMB (only admins, through the `OmniDrive` share).
+- **SFTP and FTP are for admins only** and are not locked into the shared folders. Only make someone an admin if they may see every folder.
 - **Ingress (`8099`) only answers the Home Assistant proxy**; requests from anywhere else are refused.

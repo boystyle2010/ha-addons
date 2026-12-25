@@ -59,6 +59,12 @@ configuration:
   share_zip_max_mb:
     name: Max Folder Size for Share Zip (MB)
     description: Largest folder that can be downloaded as a zip through a share link.
+  smb_lockout:
+    name: SMB Wrong Password Limit (optional)
+    description: Wrong passwords in 5 minutes after which an account is refused over SMB for 5 minutes (default 20). Use 0 to turn it off if a device with an old saved password keeps locking you out.
+  frame_ancestors:
+    name: Allow in Dashboards (optional)
+    description: "Sites allowed to show the page on port 8090 inside a Webpage card / panel, separated by spaces, e.g. 'self' http://homeassistant.local:8123 https://ha.example.com. The add-on's own page in Home Assistant (Ingress) needs nothing."
   users:
     name: User Accounts & Roles
     description: "Manage accounts and roles: 'admin' has full access (Web UI, WebDAV, SMB, SFTP, FTP, Terminal, Snapshot, Chmod); 'user' is limited to Web UI, WebDAV, and SMB on shares allowed under Shares (Terminal, SFTP, FTP, and admin actions are blocked). If role is omitted, the first user defaults to admin and others default to user. PASSWORD FIELD: leave EMPTY to keep the current password (auto-cleared after applying); enter a password to create an account or RESET it across all protocols."

@@ -97,6 +97,8 @@ The second action bar in the Web UI provides five dedicated system administratio
 | `public_url` | `""` | WebDAV address shown in the Connect Hub (e.g. `https://drive.example.com`). Empty = the address you are browsing from. |
 | `ftp_pasv_address` | `""` | LAN IP announced to FTP clients in passive mode. Empty = the detected LAN IP. A wrong value makes FTP clients hang when listing folders. |
 | `ftp_tls` | `optional` | `optional` = FTPS when the client asks, plain FTP still works. `required` = plain FTP refused. `off` = no encryption. The certificate is generated automatically (or taken from `/ssl`). |
+| `smb_lockout` | `20` (optional) | Wrong SMB passwords within 5 minutes after which the account is refused over SMB for 5 minutes. `0` = off. |
+| `frame_ancestors` | `'self'` (optional) | Sites allowed to show the page on port `8090` in a frame (Webpage card / panel), separated by spaces, e.g. `'self' http://homeassistant.local:8123`. Ingress needs nothing. |
 | `trusted_proxies` | `172.30.33.0/24,127.0.0.1` | Reverse proxies / Cloudflare Tunnel allowed to tell the add-on the real client IP (audit log, rate limits, login lockout). `none` disables it. |
 | `share_zip_max_mb` | `2048` | Largest folder (MB) that can be downloaded as a zip through a share link. |
 | `users` | `[...]` | List of `{ username, password }` accounts shared by all protocols. Password box: empty = keep, typed = create/reset (see section 4). |
