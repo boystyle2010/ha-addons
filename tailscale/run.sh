@@ -60,7 +60,8 @@ fi
 
 # 2. Tối ưu hóa cổng mạng (UDP GRO Forwarding)
 if ! bashio::var.true "${USERSPACE}"; then
-    NETDEV=$(ip -o route get 8.8.8.8 2>/dev/null | cut -f 5 -d " ")
+    # Chưa có mạng lúc khởi động thì lệnh ip lỗi: bỏ qua bước tối ưu, không để add-on dừng (bashio bật errexit + pipefail)
+    NETDEV=$(ip -o route get 8.8.8.8 2>/dev/null | awk '{for (i = 1; i < NF; i++) if ($i == "dev") {print $(i + 1); exit}}' || true)
     if [ -n "${NETDEV}" ]; then
         bashio::log.info "Đang tối ưu hóa thông lượng UDP GRO trên cổng mạng ${NETDEV}..."
         ethtool -K "${NETDEV}" rx-udp-gro-forwarding on rx-gro-list off 2>/dev/null || true
@@ -74,9 +75,15 @@ TAILSCALED_PID=""
 WEB_PID=""
 NGINX_PID=""
 TAILDROP_PID=""
+UP_PID=""
+FG_PID=""
 
 cleanup() {
+    # Tín hiệu thứ hai không được chạy lại cleanup bên trong chính nó
+    trap '' TERM INT
     bashio::log.info "Đang dừng tiến trình Tailscale Pro an toàn..."
+    [ -n "${FG_PID}" ] && kill -TERM "${FG_PID}" 2>/dev/null || true
+    [ -n "${UP_PID}" ] && kill -TERM "${UP_PID}" 2>/dev/null || true
     [ -n "${TAILDROP_PID}" ] && kill -TERM "${TAILDROP_PID}" 2>/dev/null || true
     [ -n "${NGINX_PID}" ] && kill -TERM "${NGINX_PID}" 2>/dev/null || true
     [ -n "${WEB_PID}" ] && kill -TERM "${WEB_PID}" 2>/dev/null || true
@@ -87,6 +94,16 @@ cleanup() {
     exit 0
 }
 trap cleanup SIGTERM SIGINT
+
+# Chạy một lệnh có thể treo và chờ nó: bash chỉ xử lý SIGTERM ngay khi đang 'wait', không phải khi lệnh chạy ở foreground
+run_wait() {
+    local rc=0
+    "$@" &
+    FG_PID=$!
+    wait "${FG_PID}" || rc=$?
+    FG_PID=""
+    return "${rc}"
+}
 
 TAILSCALED_ARGS=(
     "--state=/data/state/tailscaled.state"
@@ -232,6 +249,7 @@ if ! bashio::var.is_empty "${AUTH_KEY}"; then
 fi
 bashio::log.info "Đang áp dụng cấu hình Tailscale Pro: ${SAFE_ARGS}"
 tailscale --socket="${SOCK}" up "${UP_ARGS[@]}" &
+UP_PID=$!
 
 # Hàm thiết lập Serve / Funnel, Taildrop và Taildrive sau khi kết nối thành công
 apply_post_connect_features() {
@@ -242,7 +260,7 @@ apply_post_connect_features() {
                 bashio::log.warning "Funnel chỉ hỗ trợ cổng 443, 8443 hoặc 10000 (đang đặt ${SHARE_PORT}). Bỏ qua chia sẻ."
             else
                 tailscale --socket="${SOCK}" serve reset >/dev/null 2>&1 || true
-                if tailscale --socket="${SOCK}" "${SHARE_MODE}" --bg --https="${SHARE_PORT}" "http://127.0.0.1:8123"; then
+                if run_wait tailscale --socket="${SOCK}" "${SHARE_MODE}" --bg --https="${SHARE_PORT}" "http://127.0.0.1:8123"; then
                     bashio::log.info "✅ Đã bật ${SHARE_MODE} cho Home Assistant trên cổng ${SHARE_PORT}."
                 else
                     bashio::log.warning "Không bật được ${SHARE_MODE}. Hãy kiểm tra HTTPS Certificates trong Tailscale Admin Console."
@@ -297,8 +315,7 @@ bashio::log.info "✅ Tailscale Pro đã hoạt động và bắt đầu chế �
 FAIL_COUNT=0
 FEATURES_APPLIED=0
 while kill -0 "${TAILSCALED_PID}" 2>/dev/null; do
-    sleep 60 &
-    wait $!
+    run_wait sleep 60 || true
 
     if ! kill -0 "${WEB_PID}" 2>/dev/null; then
         bashio::log.warning "Tiến trình Web UI bị dừng, đang khởi chạy lại..."
@@ -306,7 +323,9 @@ while kill -0 "${TAILSCALED_PID}" 2>/dev/null; do
         WEB_PID=$!
     fi
 
-    STATE=$(tailscale --socket="${SOCK}" status --json 2>/dev/null | jq -r '.BackendState // "Unknown"')
+    STATE=$(tailscale --socket="${SOCK}" status --json 2>/dev/null | jq -r '.BackendState // "Unknown"' 2>/dev/null) || STATE=""
+    # tailscaled không trả lời: tính là một lần lỗi, không để add-on thoát ngay
+    [ -n "${STATE}" ] || STATE="Unknown"
 
     if [ "${STATE}" == "Running" ]; then
         FAIL_COUNT=0
@@ -319,7 +338,8 @@ while kill -0 "${TAILSCALED_PID}" 2>/dev/null; do
     else
         FAIL_COUNT=$((FAIL_COUNT + 1))
         bashio::log.warning "⚠️ Đường truyền Tailscale không ổn định (Trạng thái: ${STATE} - Lần ${FAIL_COUNT}/3). Đang thử kích hoạt lại..."
-        tailscale --socket="${SOCK}" up "${UP_ARGS[@]}" || true
+        # 'up' chờ tới khi kết nối được: giới hạn để vòng giám sát còn chạy tiếp
+        run_wait timeout 30 tailscale --socket="${SOCK}" up "${UP_ARGS[@]}" || true
 
         if [ "${FAIL_COUNT}" -ge 3 ]; then
             bashio::log.error "❌ Đường truyền bị treo quá 3 lần liên tiếp. Đang thoát để Home Assistant Watchdog khởi động lại mới hoàn toàn!"
