@@ -20,7 +20,14 @@ permissions:
   packages: write
 
 jobs:
+  # Nothing is built, pushed or committed when a test fails
+  tests:
+    uses: ./.github/workflows/tests.yml
+    permissions:
+      contents: read
+
   check-and-update:
+    needs: tests
     if: github.actor != 'github-actions[bot]'
     runs-on: ubuntu-latest
     timeout-minutes: 30

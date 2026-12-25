@@ -20,7 +20,14 @@ concurrency:
   cancel-in-progress: false
 
 jobs:
+  # Nothing is built, pushed or committed when a test fails
+  tests:
+    uses: ./.github/workflows/tests.yml
+    permissions:
+      contents: read
+
   update-tailscale:
+    needs: tests
     if: github.actor != 'github-actions[bot]'
     runs-on: ubuntu-latest
     timeout-minutes: 30

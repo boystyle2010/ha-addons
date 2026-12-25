@@ -1,7 +1,7 @@
 name: Tests
 
-# Runs on every branch except main and on pull requests; on main the OmniDrive Pro release runs it first (workflow_call)
-# and does not build or publish anything when it fails.
+# Runs on every branch except main and on pull requests; on main every release workflow runs it first (workflow_call) and
+# does not build or publish anything when it fails.
 on:
   push:
     branches-ignore:
@@ -26,7 +26,7 @@ jobs:
       - name: "🔧 Samba & shellcheck"
         run: |
           sudo apt-get update -qq
-          sudo apt-get install -y -qq samba samba-common-bin smbclient shellcheck jq >/dev/null
+          sudo apt-get install -y -qq samba samba-common-bin smbclient shellcheck jq python3-yaml >/dev/null
           sudo systemctl stop smbd nmbd 2>/dev/null || true
 
       - name: "🔍 shellcheck (run.sh of every add-on)"
@@ -39,3 +39,8 @@ jobs:
       - name: "🗂️ OmniDrive Pro: smb.conf, sshd_config, vsftpd.conf, real smbd"
         # root: it starts a real smbd
         run: sudo env REQUIRE_SMBD=1 PATH="$PATH:/usr/sbin" python3 .github/scripts/omnidrive_config_test.py
+
+      - name: "☁️ Cloudflared Pro: routes and secrets · Tailscale Pro: defaults"
+        run: |
+          /usr/bin/python3 .github/scripts/cloudflared_test.py
+          /usr/bin/python3 .github/scripts/tailscale_defaults_test.py

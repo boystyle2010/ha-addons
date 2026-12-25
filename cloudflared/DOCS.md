@@ -63,7 +63,8 @@ Good to know:
 - An existing DNS record with the same name is **not** replaced by default: the log shows a warning and you decide (delete it in Cloudflare, or enable `overwrite_dns`).
 - If you only want to expose other services, leave `external_hostname` empty and fill `additional_hosts`.
 - If the login is not completed, the add-on stops with a message; restart it to get a new login URL.
-- The login certificate (it can manage DNS and tunnels for your whole Cloudflare account) and the tunnel credentials are kept in the add-on's private storage (`/data/cloudflared`), not in `/share`, so other add-ons and file-sharing users cannot read them. Files left in `/share/cloudflared` by older versions are moved there automatically on the next start.
+- The login certificate (it can manage DNS and tunnels for your whole Cloudflare account) and the tunnel credentials are kept in the add-on's private storage (`/data/cloudflared`), not in `/share`, so other add-ons and file-sharing users cannot read them. Files left in `/share/cloudflared` by older versions are moved there automatically on the next start, also when you use a `tunnel_token`. If the private storage already has a different file, the one in `/share` is left alone and the log asks you to delete it. A certificate that was in `/share` could be read by others: if you do not trust all of them, revoke it in Cloudflare.
+- To stop exposing everything, empty `external_hostname` and `additional_hosts` and restart: the old routes are deleted and the tunnel does not start (the add-on stops with a message). DNS records stay in Cloudflare until you delete them there.
 - Already have a tunnel? Copy its credentials file to `/share/cloudflared/credentials.json`; on the next start the add-on moves it to its private storage and uses it without asking you to log in.
 
 ---
