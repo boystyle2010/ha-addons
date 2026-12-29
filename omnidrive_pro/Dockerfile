@@ -3,15 +3,15 @@
 # configuration, Supervisor). They are taken from the published Docker image: one source, already built and tested
 # there (Tailwind CSS, front-end libraries, UI build id). The Go program is static (CGO_ENABLED=0), so it runs on
 # the Home Assistant base image. ODP_IMAGE pins a released version; the workflow moves it to each new release (a test branch may pin :dev-<commit>; a plain :dev may stay cached by Home Assistant).
-ARG ODP_IMAGE=ghcr.io/boystyle2010/omnidrive-pro-docker:1.1.36
+ARG ODP_IMAGE=ghcr.io/boystyle2010/omnidrive-pro-docker:1.1.37
 FROM ${ODP_IMAGE} AS odp
 
 # Base image đa kiến trúc (aarch64 + amd64)
-FROM ghcr.io/home-assistant/base:3.24
+FROM ghcr.io/home-assistant/base:3.25
 
 # Dấu vân tay phiên bản các gói Alpine quan trọng (Samba, OpenSSH, vsftpd, OpenSSL...). Workflow cập nhật giá trị
 # này mỗi khi Alpine phát hành bản vá -> lớp cài gói bên dưới được build lại với 'apk upgrade'.
-ARG APK_FINGERPRINT=f4466d6d96fa38a6
+ARG APK_FINGERPRINT=78e18030e73b334d
 
 # Samba (SMB), OpenSSH (SFTP), vsftpd (FTP) + tools of the API / Terminal (git, zip, openssl...). No nginx, no Python.
 RUN echo "Packages: ${APK_FINGERPRINT}" \
