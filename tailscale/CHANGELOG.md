@@ -1,32 +1,12 @@
 # Changelog
 
-## 1.0.13
-_Released: 2026-12-25_
+## 1.0.14
+_Released: 2026-12-29_
 
 ### 📦 Component & Version Matrix
-- **Add-on Release:** Bumped from `v1.0.12` ➡️ **`v1.0.13`**
+- **Add-on Release:** Bumped from `v1.0.13` ➡️ **`v1.0.14`**
 - **Tailscale Engine:** `v1.106.6` *(arm64 & amd64 verified)*
-- **Alpine Base Image:** `Alpine 3.24` *(Home Assistant official base)*
-- **Official Links:** [GitHub Release v1.106.6](https://github.com/tailscale/tailscale/releases/tag/v1.106.6) • [Official Tailscale Changelog](https://tailscale.com/changelog#client)
-
-### 🔐 Binary Integrity (aarch64 & amd64)
-- **Package:** `tailscale_1.106.7_arm64.tgz`
-- **SHA256 (arm64):** `Verified via pkgs.tailscale.com`
-- **Package:** `tailscale_1.106.7_amd64.tgz`
-- **SHA256 (amd64):** `Verified via pkgs.tailscale.com`
-
-### 🚀 What's Changed in Tailscale v1.106.7
-- An issue that prevented the Android app from starting is resolved.
-- Tailscale network flow logs and configuration audit logs can be streamed to Google Security Operations (SecOps) .
-
----
-
-## Tailscale v1.106.6
-_Released: 2026-12-15_
-
-### 📦 Component & Version Matrix
-- **Tailscale Engine:** `v1.106.6` *(arm64 & amd64 verified)*
-- **Alpine Base Image:** `Alpine 3.24`
+- **Alpine Base Image:** Upgraded from `Alpine 3.24` ➡️ **`Alpine 3.25`**
 - **Official Links:** [GitHub Release v1.106.6](https://github.com/tailscale/tailscale/releases/tag/v1.106.6) • [Official Tailscale Changelog](https://tailscale.com/changelog#client)
 
 ### 🔐 Binary Integrity (aarch64 & amd64)
@@ -40,12 +20,60 @@ _Released: 2026-12-15_
 
 ---
 
-## Tailscale v1.106.5
-_Released: 2026-12-11_
+## 1.0.13
+_Released: 2026-12-25_
 
 ### 📦 Component & Version Matrix
-- **Tailscale Engine:** `v1.106.5` *(arm64 & amd64 verified)*
-- **Alpine Base Image:** `Alpine 3.24`
+- **Add-on Release:** Bumped from `v1.0.12` ➡️ **`v1.0.13`**
+- **Tailscale Engine:** `v1.106.6` *(arm64 & amd64 verified)*
+- **Alpine Base Image:** `Alpine 3.24` *(Home Assistant official base)*
+- **Official Links:** [GitHub Release v1.106.6](https://github.com/tailscale/tailscale/releases/tag/v1.106.6) • [Official Tailscale Changelog](https://tailscale.com/changelog#client)
+
+### 🔧 What's Changed in the Add-on
+- **Behavior change:** when `advertise_exit_node` is not set, the exit node now stays off, as in the default configuration. Before, a missing option turned it on. If you use this device as an exit node, make sure `advertise_exit_node: true` is in the add-on configuration.
+- **Fix:** the add-on starts without a network connection instead of stopping.
+- **Fix:** when `tailscaled` does not answer, it is retried and only counted as one failed check, instead of ending the add-on at once.
+- **Fix:** the add-on stops at once while a Tailscale command hangs.
+- **Security:** a missing, unreadable or different SHA-256 file stops the build of the image.
+
+### 🔐 Binary Integrity (aarch64 & amd64)
+- **Package:** `tailscale_1.106.6_arm64.tgz`
+- **SHA256 (arm64):** `76acc25127c51ea02241030e996e986144d8b9e1097140bba84bd37853ed0c28`
+- **Package:** `tailscale_1.106.6_amd64.tgz`
+- **SHA256 (amd64):** `c5913f5e0ffe507759df6bdc318c6668b808dd798dd48ccdb085403c3b702eb7`
+
+### 🚀 What's Changed in Tailscale v1.106.6
+- No engine change: Tailscale is the same `v1.106.6` as in `v1.0.12` of the add-on.
+
+---
+
+## 1.0.12
+_Released: 2026-12-15_
+
+### 📦 Component & Version Matrix
+- **Add-on Release:** Bumped from `v1.0.11` ➡️ **`v1.0.12`**
+- **Tailscale Engine:** Updated from `v1.106.5` ➡️ **`v1.106.6`** *(arm64 & amd64 verified)*
+- **Alpine Base Image:** `Alpine 3.24` *(Home Assistant official base)*
+- **Official Links:** [GitHub Release v1.106.6](https://github.com/tailscale/tailscale/releases/tag/v1.106.6) • [Official Tailscale Changelog](https://tailscale.com/changelog#client)
+
+### 🔐 Binary Integrity (aarch64 & amd64)
+- **Package:** `tailscale_1.106.6_arm64.tgz`
+- **SHA256 (arm64):** `76acc25127c51ea02241030e996e986144d8b9e1097140bba84bd37853ed0c28`
+- **Package:** `tailscale_1.106.6_amd64.tgz`
+- **SHA256 (amd64):** `c5913f5e0ffe507759df6bdc318c6668b808dd798dd48ccdb085403c3b702eb7`
+
+### 🚀 What's Changed in Tailscale v1.106.6
+- An issue causing MagicSock to report an error on IPv4-only networks is resolved.
+
+---
+
+## 1.0.11
+_Released: 2026-12-12_
+
+### 📦 Component & Version Matrix
+- **Add-on Release:** Bumped from `v1.0.10` ➡️ **`v1.0.11`**
+- **Tailscale Engine:** Updated from `v1.106.4` ➡️ **`v1.106.5`** *(arm64 & amd64 verified)*
+- **Alpine Base Image:** `Alpine 3.24` *(Home Assistant official base)*
 - **Official Links:** [GitHub Release v1.106.5](https://github.com/tailscale/tailscale/releases/tag/v1.106.5) • [Official Tailscale Changelog](https://tailscale.com/changelog#client)
 
 ### 🔐 Binary Integrity (aarch64 & amd64)
@@ -68,12 +96,13 @@ _Released: 2026-12-11_
 
 ---
 
-## Tailscale v1.106.4
+## 1.0.10
 _Released: 2026-12-04_
 
 ### 📦 Component & Version Matrix
-- **Tailscale Engine:** `v1.106.4` *(arm64 & amd64 verified)*
-- **Alpine Base Image:** `Alpine 3.24`
+- **Add-on Release:** Bumped from `v1.0.9` ➡️ **`v1.0.10`**
+- **Tailscale Engine:** Updated from `v1.106.3` ➡️ **`v1.106.4`** *(arm64 & amd64 verified)*
+- **Alpine Base Image:** `Alpine 3.24` *(Home Assistant official base)*
 - **Official Links:** [GitHub Release v1.106.4](https://github.com/tailscale/tailscale/releases/tag/v1.106.4) • [Official Tailscale Changelog](https://tailscale.com/changelog#client)
 
 ### 🔐 Binary Integrity (aarch64 & amd64)
@@ -88,3 +117,94 @@ _Released: 2026-12-04_
 
 ---
 
+## 1.0.9
+_Released: 2026-12-03_
+
+### 📦 Component & Version Matrix
+- **Add-on Release:** Bumped from `v1.0.8` ➡️ **`v1.0.9`**
+- **Tailscale Engine:** Updated from `v1.104.7` ➡️ **`v1.106.3`** *(arm64 & amd64 verified)*
+- **Alpine Base Image:** `Alpine 3.24` *(Home Assistant official base)*
+- **Official Links:** [GitHub Release v1.106.3](https://github.com/tailscale/tailscale/releases/tag/v1.106.3) • [Official Tailscale Changelog](https://tailscale.com/changelog#client)
+
+### 🔐 Binary Integrity (aarch64 & amd64)
+- **Package:** `tailscale_1.106.3_arm64.tgz`
+- **SHA256 (arm64):** `d02e91069fcb8cb6031cfc00d406db240905adc2f89d5937bd6a5d402ef4f2cb`
+- **Package:** `tailscale_1.106.3_amd64.tgz`
+- **SHA256 (amd64):** `ac5448a454988d2463aca4676ba90a930d4c810169c1fd691c20c046692435e2`
+
+### 🚀 What's Changed in Tailscale v1.106.3
+- WireGuard handshakes between supported peers include ML-KEM-768 ( Noise IKhfs ), protecting against store now, decrypt later post-quantum attacks.
+- Auto generation of ID tokens for the workload identity federation authentication flow is supported on Microsoft Azure.
+- The auth-exchange-attempts flag in tailscale up specifies the number of workload identity federation or OAuth client token exchange flow attempts.
+- An issue where client logs could stop uploading after a network outage until Tailscale was restarted is resolved.
+- An issue where tailscale status briefly displayed irrelevant health warnings during Tailscale startup is resolved.
+- Throughput improves when Tailscale communicates with multiple peers concurrently.
+- An issue where tailscale status failed to report when a newer Tailscale version was available is resolved.
+- Windowed UI mode ( beta ) is available on 64-bit devices running Windows 10 version 1903 or later with side loading enabled and is installed by default on eligible devices .
+- The HideWindowedUI system policy blocks the use of the Windowed UI mode on Windows.
+- The HiddenNetworkDevices system policy is available on Windows.
+
+---
+
+## 1.0.8
+_Released: 2026-11-22_
+
+### 📦 Component & Version Matrix
+- **Add-on Release:** Bumped from `v1.0.7` ➡️ **`v1.0.8`**
+- **Tailscale Engine:** `v1.104.7` *(arm64 & amd64 verified)*
+- **Alpine Base Image:** `Alpine 3.24` *(Home Assistant official base)*
+- **Official Links:** [GitHub Release v1.104.7](https://github.com/tailscale/tailscale/releases/tag/v1.104.7) • [Official Tailscale Changelog](https://tailscale.com/changelog#client)
+
+### 🔐 Binary Integrity (aarch64 & amd64)
+- **Package:** `tailscale_1.104.7_arm64.tgz`
+- **SHA256 (arm64):** `d6bed2720310b328b861f943d7b4016c5358a9bad60575eb51e8143b79068484`
+- **Package:** `tailscale_1.104.7_amd64.tgz`
+- **SHA256 (amd64):** `e56693ff74a64f2591b7e819c280635a100aae1ddfb0ef058fcd052b7cd8d16c`
+
+### 🚀 What's Changed in Tailscale v1.104.7
+- Go is updated to Go 1.27.4, to explicitly resolve an issue in TLS ClientHello where some middleboxes break connections to the Tailscale control plane.
+- The Kubernetes API server proxy identifies a caller only by the connection's source address, and no longer uses the X-Forwarded-For header.
+
+---
+
+## 1.0.7
+_Released: 2026-11-22_
+
+### 📦 Component & Version Matrix
+- **Add-on Release:** Bumped from `v1.0.6` ➡️ **`v1.0.7`**
+- **Tailscale Engine:** `v1.104.7` *(arm64 & amd64 verified)*
+- **Alpine Base Image:** `Alpine 3.24` *(Home Assistant official base)*
+- **Official Links:** [GitHub Release v1.104.7](https://github.com/tailscale/tailscale/releases/tag/v1.104.7) • [Official Tailscale Changelog](https://tailscale.com/changelog#client)
+
+### 🔐 Binary Integrity (aarch64 & amd64)
+- **Package:** `tailscale_1.104.7_arm64.tgz`
+- **SHA256 (arm64):** `d6bed2720310b328b861f943d7b4016c5358a9bad60575eb51e8143b79068484`
+- **Package:** `tailscale_1.104.7_amd64.tgz`
+- **SHA256 (amd64):** `e56693ff74a64f2591b7e819c280635a100aae1ddfb0ef058fcd052b7cd8d16c`
+
+### 🚀 What's Changed in Tailscale v1.104.7
+- Go is updated to Go 1.27.4, to explicitly resolve an issue in TLS ClientHello where some middleboxes break connections to the Tailscale control plane.
+- The Kubernetes API server proxy identifies a caller only by the connection's source address, and no longer uses the X-Forwarded-For header.
+
+---
+
+## 1.0.6
+_Released: 2026-11-12_
+
+### 📦 Component & Version Matrix
+- **Add-on Release:** `v1.0.6`
+- **Tailscale Engine:** `v1.104.7` *(arm64 & amd64 verified)*
+- **Alpine Base Image:** `Alpine 3.24` *(Home Assistant official base)*
+- **Official Links:** [GitHub Release v1.104.7](https://github.com/tailscale/tailscale/releases/tag/v1.104.7) • [Official Tailscale Changelog](https://tailscale.com/changelog#client)
+
+### 🔐 Binary Integrity (aarch64 & amd64)
+- **Package:** `tailscale_1.104.7_arm64.tgz`
+- **SHA256 (arm64):** `d6bed2720310b328b861f943d7b4016c5358a9bad60575eb51e8143b79068484`
+- **Package:** `tailscale_1.104.7_amd64.tgz`
+- **SHA256 (amd64):** `e56693ff74a64f2591b7e819c280635a100aae1ddfb0ef058fcd052b7cd8d16c`
+
+### 🚀 What's Changed in Tailscale v1.104.7
+- Go is updated to Go 1.27.4, to explicitly resolve an issue in TLS ClientHello where some middleboxes break connections to the Tailscale control plane.
+- The Kubernetes API server proxy identifies a caller only by the connection's source address, and no longer uses the X-Forwarded-For header.
+
+---

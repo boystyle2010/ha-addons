@@ -1,7 +1,7 @@
 ARG TAILSCALE_VERSION=v1.106.6
 
 # Base image đa kiến trúc (aarch64 + amd64) - thay thế hoàn toàn build.yaml đã bị loại bỏ
-FROM ghcr.io/home-assistant/base:3.24
+FROM ghcr.io/home-assistant/base:3.25
 
 ARG TARGETARCH
 ARG BUILD_ARCH
