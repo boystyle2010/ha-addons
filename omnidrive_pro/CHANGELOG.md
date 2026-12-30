@@ -1,5 +1,25 @@
 # Changelog
 
+## 1.1.2
+_Released: 2026-12-30_
+
+### 📦 Component & Version Matrix
+- **Add-on Release:** Bumped from `v1.1.1` ➡️ **`v1.1.2`**
+- **Supported Architectures:** `aarch64` (ARM64) & `amd64` (x86_64) *(Pre-built GHCR Package)*
+- **Alpine Base Image:** `Alpine 3.25` *(Home Assistant official base)*
+- **OmniDrive (Go web server, API & web UI):** [`v1.1.39`](https://github.com/boystyle2010/omnidrive-pro-docker/releases/tag/v1.1.39) *(`ghcr.io/boystyle2010/omnidrive-pro-docker:1.1.39`)*
+- **Protocol Stack:** `Samba 4.23.15-r0` • `OpenSSH 10.6_p2-r0` • `vsftpd 3.0.5-r3`
+
+### 🔐 Package Integrity (GHCR Multi-Arch)
+- **ARM64 (`aarch64`):** `ghcr.io/boystyle2010/omnidrive_pro-aarch64:1.1.2` (`sha256:4a04800096e79fb5a19378a3f031eac20dd532eb69103ad489c66f75bec895d9`)
+- **AMD64 (`x86_64`):** `ghcr.io/boystyle2010/omnidrive_pro-amd64:1.1.2` (`sha256:70bd6fe0f434fdd0adfd881c0c2f241c2b2920faf51af046d608cadfca1e7691`)
+
+### 🚀 What's Changed
+- **OmniDrive:** web server, API and web UI updated to [`v1.1.39`](https://github.com/boystyle2010/omnidrive-pro-docker/releases/tag/v1.1.39).
+- **Security:** Rebuilt on the latest Alpine `3.25` security updates (Samba `4.23.15-r0`, OpenSSH `10.6_p2-r0`, vsftpd `3.0.5-r3`, OpenSSL).
+
+---
+
 ## 1.1.1
 _Released: 2026-12-29_
 
